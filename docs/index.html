@@ -148,28 +148,29 @@
   .card.wide { grid-column: span 2; }
 
   /* Storyboard preview */
-  .preview { border-radius: 6px; border: 1.5px solid #13233a; background: #fbfcfd; color: #13233a; padding: 28px;
-    background-image: linear-gradient(rgb(31 95 191 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(31 95 191 / 0.08) 1px, transparent 1px); background-size: 20px 20px;
+  /* Mirrors the storyboard template's look: neutral surfaces, one blue accent, rounded cards. */
+  .preview { border-radius: 22px; border: 1px solid #e3e6eb; color: #15171c; padding: 28px;
+    background: radial-gradient(420px 220px at 100% 0%, rgb(47 107 255 / 0.16), transparent 70%), radial-gradient(360px 200px at 0% 100%, rgb(139 77 240 / 0.1), transparent 70%), #f5f6f8;
     box-shadow: 0 50px 120px -50px rgb(255 122 26 / 0.35); }
-  .preview .pv-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 22px; }
-  .preview .pv-nav span { font-size: 12px; color: #4c5e73; padding: 4px 10px; border-radius: 6px; background: #e9eef3; }
-  .preview .pv-eyebrow { color: #1f5fbf; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-  html[lang="ar"] .preview .pv-eyebrow { letter-spacing: 0; }
-  .preview .pv-h { font-family: "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif; font-size: 40px; font-weight: 700; margin: 4px 0 18px; line-height: 1; }
-  html[lang="ar"] .preview .pv-h { font-family: var(--font-ar); font-size: 30px; }
+  .preview .pv-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-block-end: 22px; }
+  .preview .pv-nav span { font-size: 12px; color: #596070; padding: 4px 11px; border-radius: 999px; background: #fff; border: 1px solid #e3e6eb; }
+  .preview .pv-nav span:first-child { color: #15171c; font-weight: 600; box-shadow: 0 1px 2px rgb(16 24 40 / 0.08); }
+  .preview .pv-eyebrow { color: #2f6bff; font-size: 12px; font-weight: 700; }
+  .preview .pv-h { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; margin: 4px 0 18px; line-height: 1.05; }
+  html[lang="ar"] .preview .pv-h { font-family: var(--font-ar); font-size: 30px; letter-spacing: 0; }
   .pv-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-block-end: 14px; }
-  .pv-stats div { background: #fbfcfd; border: 1px solid #cdd6e0; border-radius: 6px; padding: 12px; }
-  .pv-stats b { display: block; font-size: 22px; }
-  .pv-stats small { color: #4c5e73; }
+  .pv-stats div { background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 2px rgb(16 24 40 / 0.04); }
+  .pv-stats b { display: block; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+  .pv-stats small { color: #596070; }
   .pv-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
-  .pv-box { background: #fbfcfd; border: 1px solid #cdd6e0; border-radius: 6px; padding: 14px; font-size: 13px; color: #4c5e73; }
-  .pv-box strong { display: block; color: #13233a; font-size: 14px; margin-block-end: 6px; }
-  .sev { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-inline-end: 6px; }
-  .sev.h { color: #b8322a; background: rgb(184 50 42 / 0.08); } .sev.m { color: #b7791f; background: #fbf1df; }
+  .pv-box { background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 14px; font-size: 13px; color: #596070; box-shadow: 0 1px 2px rgb(16 24 40 / 0.04); }
+  .pv-box strong { display: block; color: #15171c; font-size: 14px; margin-block-end: 6px; }
+  .sev { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; margin-inline-end: 6px; }
+  .sev.h { color: #d12f2f; background: rgb(209 47 47 / 0.08); } .sev.m { color: #b26a00; background: rgb(178 106 0 / 0.1); }
   .pv-arch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; direction: ltr; }
-  .pv-arch span { padding: 6px 10px; border-radius: 4px; background: #fbfcfd; color: #13233a; font-size: 12px; border: 1px solid #13233a; }
-  .pv-arch .api { background: rgb(31 95 191 / 0.09); border-color: #1f5fbf; }
-  .pv-arch i { font-style: normal; color: #7a8ba0; }
+  .pv-arch span { padding: 6px 11px; border-radius: 10px; background: #fff; color: #15171c; font-size: 12px; border: 1px solid #cfd4dc; }
+  .pv-arch .api { background: rgb(47 107 255 / 0.1); border-color: #2f6bff; }
+  .pv-arch i { font-style: normal; color: #8a91a0; }
   .pv-cap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-block-start: 18px; color: var(--muted); font-size: 14px; }
   .pv-cap a { color: var(--molten-2); }
 

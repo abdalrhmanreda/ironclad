@@ -118,8 +118,8 @@ claim points to a file, a command, or a count you ran.
 The template has these in order. Keep the core ones. Drop an optional one
 only when there is nothing true to put in it.
 
-1. **Title block** (core): name, purpose, stack, kind, repos, revision
-   (branch@commit), date, size.
+1. **Hero** (core): name, purpose, stack, then kind, repos, revision
+   (branch@commit), date and size as stat tiles.
 2. **Summary** (core): a two-sentence verdict, area scores, and the three
    things to do first.
 3. **Features** (core): a register grouped by area, each row with its repo
@@ -161,7 +161,11 @@ only when there is nothing true to put in it.
 - Every searchable thing carries `data-item`. Filters read `data-repo`,
   `data-status` and `data-sev` on those items.
 - In the SVG diagram, give Arabic text `style="direction:rtl"` so mixed
-  Arabic and Latin words keep their order.
+  Arabic and Latin words keep their order. With `direction:rtl`,
+  `text-anchor="start"` puts the text's right edge at `x`.
+- In Arabic text, wrap a Latin run that has slashes or symbols (an HTTP
+  call such as `POST /api/items/`, a command) in `<bdi dir="ltr">` or
+  `<code>`, or the browser moves the slashes to the wrong end.
 
 ## Design rules
 
