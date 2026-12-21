@@ -1,0 +1,33 @@
+{
+  "name": "ironclad-mcp",
+  "version": "0.1.0",
+  "description": "Engineering and security standards for AI coding agents, as a skill and an MCP server: storyboard-first workflow, git discipline, idempotency, rate limits, security, data operations, web and Flutter.",
+  "type": "module",
+  "bin": {
+    "ironclad-mcp": "mcp/server.js"
+  },
+  "files": [
+    "SKILL.md",
+    "AGENTS.md",
+    "references/",
+    "assets/",
+    "mcp/server.js"
+  ],
+  "scripts": {
+    "start": "node mcp/server.js",
+    "test": "node --test mcp/server.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.0.0"
+  },
+  "keywords": ["mcp", "agent-skill", "claude", "codex", "security", "flutter", "idempotency", "code-review"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdalrhmanreda/ironclad.git"
+  },
+  "license": "MIT"
+}

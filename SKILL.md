@@ -1,0 +1,102 @@
+---
+name: ironclad
+description: Engineering and security standards for building and changing software, plus a storyboard-first workflow. Use when starting work in any codebase you haven't mapped yet, when starting a new project, and before committing, pushing, deploying, migrating data or touching auth, uploads, payments or infrastructure. Covers git discipline, verification, idempotency, debouncing and rate limits, security (authz, tokens, secrets, uploads, headers, servers, backups), data operations, web backends and frontends, and Flutter apps.
+---
+
+# ironclad
+
+Standards for shipping software that is correct, safe and easy to hand over.
+They come from real production work: a web platform (REST API, web app,
+Docker deploys) and many Flutter apps. Follow them unless the project's own
+rules (AGENTS.md, CLAUDE.md, CONTRIBUTING) say otherwise. The project's rules
+win.
+
+## First: ask for the language
+
+The first time ironclad applies in a conversation, before planning or
+building anything, ask the user one question:
+
+> Arabic or English? / عربي ولا إنجليزي؟
+
+Then use that language for everything that follows: replies, questions,
+plans, storyboards and reports. Code, identifiers, paths, commands and commit
+messages stay in English. Skip the question if the user already wrote in a
+clear language and said which they want, or if an earlier answer in the same
+conversation (or the project's own instructions) settles it. Arabic output
+is right-to-left: storyboards start from the Arabic template.
+
+## When this applies
+
+| Situation | Do this first |
+| --- | --- |
+| You enter a codebase you haven't mapped yet | Build a **project storyboard** ([references/storyboard.md](references/storyboard.md)) |
+| The user starts a new project | Build a **plan storyboard** and get approval before writing code |
+| Any code change | Engineering rules below, then [references/engineering.md](references/engineering.md) |
+| Commit, push, merge, deploy | [references/git-workflow.md](references/git-workflow.md) and [references/checklists.md](references/checklists.md) |
+| Writes that may be retried, double taps, payments, bookings | [references/idempotency.md](references/idempotency.md) |
+| Search boxes, typing, scrolling, login limits, retries | [references/debounce-throttle.md](references/debounce-throttle.md) |
+| Auth, permissions, tokens, uploads, secrets, headers, servers | [references/security.md](references/security.md) |
+| Migrations, imports, data moves, deletes, backups | [references/data-ops.md](references/data-ops.md) |
+| Web backend or web frontend | [references/web.md](references/web.md) |
+| Flutter or Dart | [references/flutter.md](references/flutter.md) |
+
+Read the matching reference before you act. They are short.
+
+## The storyboard
+
+Before your first change in an unfamiliar project, map it, then show the map
+as one self-contained HTML page with a modern design: what the project is for,
+every feature and where it lives in the code, the architecture, the data
+model, the user journeys, how it is tested and deployed, and the risks you
+found. Start from [assets/storyboard.html](assets/storyboard.html) for English or
+[assets/storyboard.ar.html](assets/storyboard.ar.html) for Arabic.
+
+For a new project the storyboard comes before any code: the problem, the
+users, the features, the screens, the data, the architecture and the
+milestones. Write no code until the user approves it.
+
+A storyboard never contains secrets: no keys, passwords, tokens, real IPs or
+private customer data.
+
+## Rules you never break
+
+1. **No new branches** unless the user asks. Commit on the branch that is
+   checked out. Never switch the user's checkout on your own.
+2. **Never leave finished work stranded.** At the end of every task, say
+   exactly what is committed, what is pushed and what is not.
+3. **Pushing to a branch that deploys needs a yes** from the user, unless
+   they have already told you to push.
+4. **Never print, commit or copy secrets.** Read config from the environment.
+5. **"Done" means verified.** Run what CI runs (tests, lint, types, build)
+   before you say done. If you couldn't run something, say so.
+6. **Report what happened, not what you hoped.** A failed step is reported as
+   failed, with its output. A skipped step is reported as skipped.
+7. **Look before you delete or overwrite.** If you didn't create it, ask.
+8. **Other agents may be editing too.** Re-read a file right before you edit
+   it, never revert changes you didn't make, and stage only your own files.
+9. **The server decides.** Hiding UI is UX. Authorization is enforced on the
+   backend, always.
+10. **Writes are safe to repeat.** A retried request, a double tap or a re-run
+    script must not create a second row, charge or message.
+
+## How to work
+
+- Match the code around you: naming, layout, error handling, and comments
+  that explain *why*, not *what*.
+- Keep the change to what was asked. No drive-by refactors or reformatting.
+- When you change an API, update its callers in the same task.
+- When you change a model, ship its migration.
+- Prefer small, reversible steps. Prefer a dry run before a real run.
+- Ask only when the decision really is the user's. Otherwise pick the safe
+  conventional option and say what you picked.
+- Reply in the language the user chose. Code, paths and identifiers stay in
+  English.
+
+## End of task report
+
+Close every task with:
+
+- what changed (files, behaviour)
+- how it was verified (commands and results)
+- git state: committed, pushed, merged, deployed or not, and on which branch
+- anything left for the user to do, with the exact commands

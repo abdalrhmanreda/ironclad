@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ironclad · Engineering and security standards for AI coding agents</title>
+<meta name="description" content="One skill and MCP server that makes Claude, Codex, Cursor and other AI agents storyboard first, keep git clean, verify their work, and build secure, idempotent software. Arabic and English.">
+<meta property="og:title" content="ironclad">
+<meta property="og:description" content="Engineering and security standards for AI coding agents. Skill + MCP server. Arabic and English.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 7v9c0 7-5 12-12 14C9 28 4 23 4 16V7z' fill='%23ff7a1a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-2: #10131b;
+    --surface: #151924;
+    --surface-2: #1c2130;
+    --line: #262c3d;
+    --text: #eef0f6;
+    --muted: #98a0b4;
+    --dim: #6b7389;
+    --molten: #ff7a1a;
+    --molten-2: #ffb347;
+    --steel: #8fa3c7;
+    --ok: #3ddc97;
+    --radius: 18px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-ar: "Noto Sans Arabic", "Geeza Pro", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 var(--font); -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  html[lang="ar"] body { font-family: var(--font-ar); line-height: 1.8; }
+  /* Both languages live in the markup; only the active one shows. */
+  html[lang="en"] body [lang="ar"], html[lang="ar"] body [lang="en"] { display: none !important; }
+
+  a { color: inherit; }
+  code, pre, .mono { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+  .wrap { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 78%, transparent); border-block-end: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; gap: 20px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; font-size: 18px; }
+  .brand svg { width: 26px; height: 26px; }
+  .links { display: flex; gap: 4px; margin-inline-start: auto; }
+  .links a { text-decoration: none; color: var(--muted); font-size: 14px; padding: 6px 12px; border-radius: 999px; }
+  .links a:hover { color: var(--text); background: var(--surface); }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg-2); }
+  .lang button { all: unset; cursor: pointer; font-size: 13px; padding: 5px 12px; border-radius: 999px; color: var(--muted); }
+  .lang button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+  .lang button:focus-visible { outline: 2px solid var(--molten); }
+  .gh { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 14px;
+    padding: 7px 14px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 600; }
+  .gh svg { width: 16px; height: 16px; }
+
+  /* Hero */
+  .hero { position: relative; padding-block: 96px 72px; text-align: center; isolation: isolate; overflow: clip; }
+  .hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 620px; z-index: -1;
+    background: radial-gradient(50% 50% at 50% 35%, rgb(255 122 26 / 0.22), transparent 70%),
+                radial-gradient(40% 40% at 20% 10%, rgb(143 163 199 / 0.14), transparent 70%); }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.35;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px; mask-image: radial-gradient(60% 55% at 50% 30%, #000, transparent); }
+  .pill { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted);
+    border: 1px solid var(--line); background: var(--bg-2); padding: 6px 14px; border-radius: 999px; }
+  .pill b { color: var(--molten-2); font-weight: 600; }
+  h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1.04; letter-spacing: -0.035em; margin: 22px auto 18px; max-width: 16ch; font-weight: 800; }
+  html[lang="ar"] h1 { letter-spacing: 0; line-height: 1.25; max-width: 18ch; }
+  h1 .heat { background: linear-gradient(100deg, var(--molten) 10%, var(--molten-2) 60%, #ffe2b8);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: var(--muted); font-size: clamp(17px, 2.2vw, 20px); max-width: 62ch; margin: 0 auto; }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-block-start: 34px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 15px;
+    padding: 12px 22px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+  .btn.primary { background: linear-gradient(180deg, #ff8a33, var(--molten)); border-color: transparent; color: #1a0e04;
+    box-shadow: 0 10px 30px -10px rgb(255 122 26 / 0.7); }
+  .btn:hover { transform: translateY(-1px); }
+
+  .install { margin: 40px auto 0; max-width: 640px; text-align: start; }
+  .cmd { display: flex; align-items: center; gap: 12px; background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 12px 12px 18px; }
+  .cmd + .cmd { margin-block-start: 10px; }
+  .cmd .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--steel);
+    min-width: 46px; }
+  .cmd code { flex: 1; font-size: 14px; color: var(--text); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .cmd code .p { color: var(--dim); user-select: none; }
+  .copy { all: unset; cursor: pointer; font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 5px 10px; border-radius: 8px; background: var(--surface); }
+  .copy:hover { color: var(--text); }
+  .copy:focus-visible { outline: 2px solid var(--molten); }
+
+  .works { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-block-start: 40px; color: var(--dim); font-size: 14px; }
+  .works span { display: inline-flex; align-items: center; gap: 8px; }
+  .works span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--steel); opacity: 0.6; }
+
+  /* Sections */
+  section { padding-block: 84px; }
+  .kicker { color: var(--molten); font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+  html[lang="ar"] .kicker { letter-spacing: 0; }
+  h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.025em; line-height: 1.12; margin: 10px 0 14px; max-width: 22ch; }
+  html[lang="ar"] h2 { letter-spacing: 0; line-height: 1.35; }
+  .sub { color: var(--muted); max-width: 64ch; margin: 0 0 40px; font-size: 17px; }
+
+  /* Flow */
+  .flow { display: grid; grid-template-columns: 1fr 1.05fr; gap: 40px; align-items: center; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 18px; border-radius: 16px;
+    border: 1px solid var(--line); background: var(--bg-2); }
+  .steps .n { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800;
+    color: var(--molten-2); background: rgb(255 122 26 / 0.1); border: 1px solid rgb(255 122 26 / 0.25); }
+  .steps h3 { margin: 0 0 2px; font-size: 17px; }
+  .steps p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .chat { border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, var(--surface), var(--bg-2));
+    overflow: hidden; box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.8); }
+  .chat .top { display: flex; gap: 7px; padding: 14px 16px; border-block-end: 1px solid var(--line); }
+  .chat .top i { width: 11px; height: 11px; border-radius: 50%; background: var(--surface-2); }
+  .chat .top span { margin-inline-start: auto; font-size: 12px; color: var(--dim); font-family: var(--mono); }
+  .msgs { padding: 22px; display: grid; gap: 14px; font-size: 15px; }
+  .msg { max-width: 88%; padding: 12px 16px; border-radius: 14px; }
+  .msg.user { justify-self: end; background: var(--surface-2); border-end-end-radius: 4px; }
+  .msg.agent { justify-self: start; background: rgb(255 122 26 / 0.08); border: 1px solid rgb(255 122 26 / 0.2); border-end-start-radius: 4px; }
+  .msg .who { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); margin-block-end: 4px; }
+  .msg .bi { display: block; font-weight: 600; }
+  .msg .ok { color: var(--ok); font-family: var(--mono); font-size: 13px; }
+
+  /* Pillars */
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .card { position: relative; padding: 24px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--surface), var(--bg-2)); overflow: hidden; }
+  .card::after { content: ""; position: absolute; inset-inline-end: 14px; inset-block-start: 14px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--line); box-shadow: 0 0 0 3px var(--bg-2); }
+  .card .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-block-end: 16px;
+    background: rgb(143 163 199 / 0.1); color: var(--steel); }
+  .card .ic svg { width: 22px; height: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card ul { margin: 12px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: 14px; }
+  .card.wide { grid-column: span 2; }
+
+  /* Storyboard preview */
+  .preview { border-radius: 22px; border: 1px solid var(--line); background: #f6f7fb; color: #141826; padding: 28px;
+    box-shadow: 0 50px 120px -50px rgb(255 122 26 / 0.35); }
+  .preview .pv-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 22px; }
+  .preview .pv-nav span { font-size: 12px; color: #5b6478; padding: 4px 10px; border-radius: 999px; background: #eceef5; }
+  .preview .pv-eyebrow { color: #4f46e5; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  html[lang="ar"] .preview .pv-eyebrow { letter-spacing: 0; }
+  .preview .pv-h { font-size: 30px; font-weight: 800; margin: 4px 0 18px; letter-spacing: -0.02em; }
+  .pv-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-block-end: 14px; }
+  .pv-stats div { background: #fff; border: 1px solid #e3e6ef; border-radius: 12px; padding: 12px; }
+  .pv-stats b { display: block; font-size: 22px; }
+  .pv-stats small { color: #5b6478; }
+  .pv-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+  .pv-box { background: #fff; border: 1px solid #e3e6ef; border-radius: 12px; padding: 14px; font-size: 13px; color: #5b6478; }
+  .pv-box strong { display: block; color: #141826; font-size: 14px; margin-block-end: 6px; }
+  .sev { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-inline-end: 6px; }
+  .sev.h { color: #d23c3c; background: #fbe9e9; } .sev.m { color: #b7791f; background: #fbf1df; }
+  .pv-arch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; direction: ltr; }
+  .pv-arch span { padding: 6px 10px; border-radius: 8px; background: #f0f2f8; color: #141826; font-size: 12px; border: 1px solid #e3e6ef; }
+  .pv-arch .api { background: #eef0ff; border-color: #4f46e5; }
+  .pv-arch i { font-style: normal; color: #5b6478; }
+  .pv-cap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-block-start: 18px; color: var(--muted); font-size: 14px; }
+  .pv-cap a { color: var(--molten-2); }
+
+  /* Clients */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-block-end: 14px; }
+  .tabs button { all: unset; cursor: pointer; font-size: 14px; padding: 8px 14px; border-radius: 10px; color: var(--muted); border: 1px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--text); background: var(--surface); border-color: var(--line); }
+  .tabs button:focus-visible { outline: 2px solid var(--molten); }
+  .code { position: relative; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); }
+  .code .file { font-size: 12px; color: var(--dim); padding: 12px 18px; border-block-end: 1px solid var(--line); font-family: var(--mono); }
+  .code pre { margin: 0; padding: 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.7; color: #d7dbe7; text-align: left; }
+  .code .copy { position: absolute; inset-inline-end: 12px; top: 8px; }
+  .k { color: var(--molten-2); } .s { color: #9fd3a8; } .c { color: var(--dim); }
+
+  .tools { margin-block-start: 28px; }
+  .tool { display: grid; grid-template-columns: minmax(210px, auto) 1fr; gap: 16px; padding: 14px 0; border-block-end: 1px dashed var(--line); font-size: 15px; }
+  .tool code { color: var(--molten-2); font-size: 14px; }
+  .tool span { color: var(--muted); }
+
+  /* Rules band */
+  .rules { columns: 2 320px; column-gap: 40px; padding: 0; margin: 0; list-style: none; }
+  .rules li { break-inside: avoid; padding: 14px 0; border-block-end: 1px solid var(--line); display: flex; gap: 14px; }
+  .rules li b { color: var(--molten); font-family: var(--mono); font-size: 13px; min-width: 24px; padding-block-start: 3px; }
+  .rules li span { color: var(--muted); }
+  .rules li strong { color: var(--text); font-weight: 600; }
+
+  /* Final CTA */
+  .final { text-align: center; border: 1px solid var(--line); border-radius: 28px; padding: 64px 24px;
+    background: radial-gradient(60% 80% at 50% 0%, rgb(255 122 26 / 0.16), transparent 70%), var(--bg-2); }
+  .final h2 { margin-inline: auto; }
+  .final .sub { margin-inline: auto; }
+
+  footer { padding-block: 40px 56px; color: var(--dim); font-size: 14px; }
+  footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .flow { grid-template-columns: 1fr; }
+    .card.wide { grid-column: auto; }
+    .links { display: none; }
+    .lang { margin-inline-start: auto; }
+    .pv-stats { grid-template-columns: repeat(2, 1fr); }
+    .pv-row { grid-template-columns: 1fr; }
+    .tool { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (max-width: 520px) {
+    .gh span { display: none; }
+    .hero { padding-block: 64px 48px; }
+    section { padding-block: 60px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="ironclad">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M16 2 28 7v9c0 7-5 12-12 14C9 28 4 23 4 16V7z" fill="url(#g)"/><path d="m11 16 3.5 3.5L21.5 12" fill="none" stroke="#1a0e04" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ironclad
+    </a>
+    <nav class="links" aria-label="Page">
+      <a href="#how"><span lang="en">How it works</span><span lang="ar">بتشتغل إزاي</span></a>
+      <a href="#standards"><span lang="en">Standards</span><span lang="ar">المعايير</span></a>
+      <a href="#storyboard"><span lang="en">Storyboard</span><span lang="ar">الستوري بورد</span></a>
+      <a href="#install"><span lang="en">Install</span><span lang="ar">التسطيب</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / اللغة">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="ar" aria-pressed="false">عربي</button>
+    </div>
+    <a class="gh" href="https://github.com/abdalrhmanreda/ironclad">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap">
+      <span class="pill"><b>Skill + MCP</b>
+        <span lang="en">Claude · Codex · Cursor · any MCP client</span>
+        <span lang="ar">Claude · Codex · Cursor · أي MCP client</span>
+      </span>
+      <h1>
+        <span lang="en">Make your AI agent build like a <span class="heat">senior engineer</span>.</span>
+        <span lang="ar">خلّي الـ AI agent بتاعك يبني زي <span class="heat">senior engineer</span>.</span>
+      </h1>
+      <p class="lede">
+        <span lang="en">ironclad is one set of engineering and security standards your agent follows on every task. It storyboards before it codes, keeps git clean, makes writes safe to repeat, and never says "done" without proof. In Arabic or English.</span>
+        <span lang="ar">ironclad مجموعة واحدة من معايير الهندسة والأمان يمشي عليها الـ agent في كل مهمة: يعمل ستوري بورد قبل الكود، يحافظ على git نضيف، يخلي أي عملية آمنة لو اتكررت، وعمره ما يقول "خلصت" من غير دليل. بالعربي أو بالإنجليزي.</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#install"><span lang="en">Install in one line</span><span lang="ar">سطّبها في سطر واحد</span></a>
+        <a class="btn" href="https://github.com/abdalrhmanreda/ironclad"><span lang="en">Read the standards</span><span lang="ar">اقرا المعايير</span></a>
+      </div>
+
+      <div class="install">
+        <div class="cmd">
+          <span class="tag">MCP</span>
+          <code id="c-mcp"><span class="p">$ </span>claude mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad</code>
+          <button class="copy" type="button" data-copy="c-mcp">Copy</button>
+        </div>
+        <div class="cmd">
+          <span class="tag">Skill</span>
+          <code id="c-skill"><span class="p">$ </span>git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironclad</code>
+          <button class="copy" type="button" data-copy="c-skill">Copy</button>
+        </div>
+      </div>
+
+      <div class="works" aria-label="Works with">
+        <span>Claude Code</span><span>Claude Desktop</span><span>Codex</span><span>Cursor</span><span>VS Code</span><span>Windsurf</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap flow">
+      <div>
+        <div class="kicker"><span lang="en">How it works</span><span lang="ar">بتشتغل إزاي</span></div>
+        <h2><span lang="en">It asks one question, then works your way.</span><span lang="ar">بتسأل سؤال واحد، وبعدين تشتغل على طريقتك.</span></h2>
+        <p class="sub"><span lang="en">The first thing the agent does is ask which language you want. Every plan, storyboard and report after that is in your language. Code stays in English.</span><span lang="ar">أول حاجة الـ agent بيعملها إنه يسألك عايز أنهي لغة. كل خطة وستوري بورد وتقرير بعد كده بلغتك، والكود يفضل بالإنجليزي.</span></p>
+        <ol class="steps">
+          <li><span class="n">1</span><div><h3><span lang="en">Language</span><span lang="ar">اللغة</span></h3><p><span lang="en">Arabic or English? Asked once, remembered for the whole conversation.</span><span lang="ar">عربي ولا إنجليزي؟ بيسأل مرة واحدة ويفتكر طول المحادثة.</span></p></div></li>
+          <li><span class="n">2</span><div><h3><span lang="en">Storyboard</span><span lang="ar">الستوري بورد</span></h3><p><span lang="en">A modern HTML page of every feature, the architecture, data, journeys and risks. For a new project, the plan comes before any code.</span><span lang="ar">صفحة HTML حديثة فيها كل ميزة والمعمارية والداتا والرحلات والمخاطر. ولو مشروع جديد، الخطة قبل أي كود.</span></p></div></li>
+          <li><span class="n">3</span><div><h3><span lang="en">Build to standard</span><span lang="ar">بناء على المعايير</span></h3><p><span lang="en">Permissions, idempotency, debounce, rate limits, secrets, migrations: the rules for the topic at hand.</span><span lang="ar">الصلاحيات، الـ idempotency، الـ debounce، الـ rate limits، الأسرار، الـ migrations: قواعد الموضوع اللي شغال فيه.</span></p></div></li>
+          <li><span class="n">4</span><div><h3><span lang="en">Prove it</span><span lang="ar">يثبت</span></h3><p><span lang="en">Runs what CI runs, then reports what changed, what was verified, and where every commit is.</span><span lang="ar">يشغل اللي الـ CI بيشغله، ويقولك إيه اللي اتغير، إيه اللي اتأكد منه، وكل commit فين.</span></p></div></li>
+        </ol>
+      </div>
+
+      <div class="chat" aria-label="Example conversation">
+        <div class="top"><i></i><i></i><i></i><span>~/projects/new-app</span></div>
+        <div class="msgs">
+          <div class="msg user"><span class="who"><span lang="en">You</span><span lang="ar">إنت</span></span><span lang="en">I want a bus tracking app for schools.</span><span lang="ar">عايز تطبيق لتتبع أتوبيسات المدارس.</span></div>
+          <div class="msg agent"><span class="who">Agent</span><span class="bi" dir="ltr"><bdi>Arabic or English?</bdi> / <bdi dir="rtl">عربي ولا إنجليزي؟</bdi></span></div>
+          <div class="msg user"><span class="who"><span lang="en">You</span><span lang="ar">إنت</span></span>عربي</div>
+          <div class="msg agent" dir="rtl" lang="ar-EG" style="text-align:right"><span class="who">Agent</span>تمام. قبل أي كود، دي أسئلة سريعة عن المستخدمين والمنصات، وبعدها هعملك ستوري بورد للخطة.</div>
+          <div class="msg agent"><span class="who">Agent</span><span class="ok">✓ storyboard.html · 9 sections · 3 milestones</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="standards">
+    <div class="wrap">
+      <div class="kicker"><span lang="en">The standards</span><span lang="ar">المعايير</span></div>
+      <h2><span lang="en">Hard-won rules, written for agents.</span><span lang="ar">قواعد اتعلمناها بالطريقة الصعبة، مكتوبة للـ agents.</span></h2>
+      <p class="sub"><span lang="en">Every rule came from a real incident or a real review finding. The agent loads only the topic it needs.</span><span lang="ar">كل قاعدة جاية من مشكلة حقيقية أو ملاحظة review حقيقية. والـ agent بيحمّل الموضوع اللي محتاجه بس.</span></p>
+      <div class="grid">
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h3M8 16h6"/></svg></div>
+          <h3><span lang="en">Storyboard first</span><span lang="ar">الستوري بورد الأول</span></h3>
+          <p><span lang="en">On an unfamiliar codebase the agent maps it from the code, not guesses, and hands you one self-contained page with paths cited. On a new idea it plans screens, data, security and milestones, then waits for your yes.</span><span lang="ar">في مشروع جديد عليه، الـ agent بيفهمه من الكود مش بالتخمين، ويسلمك صفحة واحدة فيها مسارات الملفات. ولو فكرة جديدة، يخطط الشاشات والداتا والأمان والمراحل، ويستنى موافقتك.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 4-6 3-11 5"/></svg></div>
+          <h3><span lang="en">Git discipline</span><span lang="ar">انضباط git</span></h3>
+          <p><span lang="en">No surprise branches, no stranded commits, no push to a deploying branch without a yes.</span><span lang="ar">مفيش فروع مفاجئة، ولا commits متسابة، ولا push على فرع بيعمل deploy من غير موافقة.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
+          <h3>Idempotency</h3>
+          <p><span lang="en">Idempotency keys, natural uniqueness, double-tap guards, outboxes, and scripts that are safe to run twice.</span><span lang="ar">Idempotency keys، uniqueness طبيعية، حماية من الضغط مرتين، outbox، وسكريبتات آمنة لو اتشغلت مرتين.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h3l2-6 4 12 2-6h7"/></svg></div>
+          <h3><span lang="en">Debounce and throttle</span><span lang="ar">Debounce و Throttle</span></h3>
+          <p><span lang="en">Search inputs, stale responses, single-flight token refresh, retries with backoff, per-IP and per-account limits.</span><span lang="ar">حقول البحث، الردود القديمة، تجديد الـ token مرة واحدة، إعادة المحاولة بـ backoff، وحدود لكل IP ولكل حساب.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4" stroke-linecap="round"/></svg></div>
+          <h3><span lang="en">Security</span><span lang="ar">الأمان</span></h3>
+          <p><span lang="en">Permission-based authz, token storage, secrets, upload checks, CSP, hardened servers, verified backups.</span><span lang="ar">صلاحيات بالـ permissions، تخزين الـ tokens، الأسرار، فحص الملفات المرفوعة، CSP، سيرفرات محصّنة، وباك أب متجرب.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div>
+          <h3><span lang="en">Data operations</span><span lang="ar">عمليات الداتا</span></h3>
+          <p><span lang="en">Dry run first, natural-key transfers, safe migrations, deletes and restores without surprises.</span><span lang="ar">dry run الأول، نقل بالمفاتيح الطبيعية، migrations آمنة، ومسح واسترجاع من غير مفاجآت.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 3 5 12l3 3L20 3zM8 15l-3 3 3 3 6-6-3-3"/></svg></div>
+          <h3>Flutter</h3>
+          <p><span lang="en">Feature-first structure, Cubit, Dio interceptors, secure storage, RTL-first l10n, obfuscated releases.</span><span lang="ar">هيكل feature-first، Cubit، Dio interceptors، تخزين آمن، l10n بالـ RTL من الأول، وإصدارات obfuscated.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg></div>
+          <h3>Web</h3>
+          <p><span lang="en">REST backends, server-side authorization, React and Next.js frontends, headers and CSP.</span><span lang="ar">REST backends، صلاحيات على السيرفر، فرونت React وNext.js، headers وCSP.</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="storyboard">
+    <div class="wrap">
+      <div class="kicker"><span lang="en">The storyboard</span><span lang="ar">الستوري بورد</span></div>
+      <h2><span lang="en">See the whole project on one page.</span><span lang="ar">شوف المشروع كله في صفحة واحدة.</span></h2>
+      <p class="sub"><span lang="en">Self-contained HTML and CSS, light and dark, printable, and right to left in Arabic. No external fonts or scripts, and never a secret.</span><span lang="ar">HTML وCSS في ملف واحد، فاتح وغامق، ينفع يتطبع، ومن اليمين للشمال بالعربي. من غير خطوط أو سكريبتات خارجية، ومن غير أي أسرار.</span></p>
+
+      <div class="preview" aria-label="Storyboard preview">
+        <div lang="en">
+          <div class="pv-nav"><span>At a glance</span><span>Features</span><span>Architecture</span><span>Data</span><span>Security</span><span>Risks</span><span>Milestones</span></div>
+          <div class="pv-eyebrow">Plan storyboard</div>
+          <div class="pv-h">School bus tracker</div>
+          <div class="pv-stats"><div><b>3</b><small>Apps</small></div><div><b>14</b><small>Features</small></div><div><b>9</b><small>Entities</small></div><div><b>4</b><small>Milestones</small></div></div>
+          <div class="pv-row">
+            <div class="pv-box"><strong>Architecture</strong><div class="pv-arch"><span>Parent app</span><i>→</i><span>Proxy</span><i>→</i><span class="api">API</span><i>→</i><span>DB</span></div></div>
+            <div class="pv-box"><strong>Risks</strong><span class="sev h">High</span>Live location is personal data<br><span class="sev m">Medium</span>GPS drains driver battery</div>
+          </div>
+        </div>
+        <div lang="ar" dir="rtl">
+          <div class="pv-nav"><span>نظرة سريعة</span><span>المميزات</span><span>المعمارية</span><span>البيانات</span><span>الأمان</span><span>المخاطر</span><span>المراحل</span></div>
+          <div class="pv-eyebrow">ستوري بورد خطة</div>
+          <div class="pv-h">متتبع أتوبيس المدرسة</div>
+          <div class="pv-stats"><div><b>3</b><small>تطبيقات</small></div><div><b>14</b><small>ميزة</small></div><div><b>9</b><small>كيانات</small></div><div><b>4</b><small>مراحل</small></div></div>
+          <div class="pv-row">
+            <div class="pv-box"><strong>المعمارية</strong><div class="pv-arch"><span>Parent app</span><i>→</i><span>Proxy</span><i>→</i><span class="api">API</span><i>→</i><span>DB</span></div></div>
+            <div class="pv-box"><strong>المخاطر</strong><span class="sev h">عالية</span>الموقع المباشر بيانات شخصية<br><span class="sev m">متوسطة</span>الـ GPS بيستهلك بطارية السواق</div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-cap">
+        <span><span lang="en">Two templates ship with ironclad: English and Arabic.</span><span lang="ar">ironclad فيها قالبين: إنجليزي وعربي.</span></span>
+        <span>
+          <a href="https://github.com/abdalrhmanreda/ironclad/blob/main/assets/storyboard.html">storyboard.html</a> ·
+          <a href="https://github.com/abdalrhmanreda/ironclad/blob/main/assets/storyboard.ar.html">storyboard.ar.html</a>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="kicker"><span lang="en">Install</span><span lang="ar">التسطيب</span></div>
+      <h2><span lang="en">One server. Every agent.</span><span lang="ar">سيرفر واحد. لكل الـ agents.</span></h2>
+      <p class="sub"><span lang="en">Node.js 18 or newer. Runs over stdio, needs no keys, reads nothing from your machine.</span><span lang="ar">محتاج Node.js 18 أو أحدث. بيشتغل على stdio، من غير أي keys، ومش بيقرا أي حاجة من جهازك.</span></p>
+
+      <div class="tabs" role="tablist" aria-label="Client">
+        <button role="tab" aria-selected="true" aria-controls="t-cc" id="b-cc">Claude Code</button>
+        <button role="tab" aria-selected="false" aria-controls="t-json" id="b-json" tabindex="-1">Claude Desktop · Cursor · Windsurf</button>
+        <button role="tab" aria-selected="false" aria-controls="t-vs" id="b-vs" tabindex="-1">VS Code</button>
+        <button role="tab" aria-selected="false" aria-controls="t-codex" id="b-codex" tabindex="-1">Codex</button>
+      </div>
+      <div class="code" role="tabpanel" id="t-cc" aria-labelledby="b-cc">
+        <div class="file">terminal</div>
+        <button class="copy" type="button" data-copy="p-cc">Copy</button>
+<pre id="p-cc"><span class="c"># MCP server</span>
+claude mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
+
+<span class="c"># or as a skill, for every project</span>
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironclad</pre>
+      </div>
+      <div class="code" role="tabpanel" id="t-json" aria-labelledby="b-json" hidden>
+        <div class="file">claude_desktop_config.json · .cursor/mcp.json · mcp_config.json</div>
+        <button class="copy" type="button" data-copy="p-json">Copy</button>
+<pre id="p-json">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"ironclad"</span>: {
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,
+      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"github:abdalrhmanreda/ironclad"</span>]
+    }
+  }
+}</pre>
+      </div>
+      <div class="code" role="tabpanel" id="t-vs" aria-labelledby="b-vs" hidden>
+        <div class="file">.vscode/mcp.json</div>
+        <button class="copy" type="button" data-copy="p-vs">Copy</button>
+<pre id="p-vs">{
+  <span class="k">"servers"</span>: {
+    <span class="k">"ironclad"</span>: {
+      <span class="k">"type"</span>: <span class="s">"stdio"</span>,
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,
+      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"github:abdalrhmanreda/ironclad"</span>]
+    }
+  }
+}</pre>
+      </div>
+      <div class="code" role="tabpanel" id="t-codex" aria-labelledby="b-codex" hidden>
+        <div class="file">~/.codex/config.toml</div>
+        <button class="copy" type="button" data-copy="p-codex">Copy</button>
+<pre id="p-codex"><span class="k">[mcp_servers.ironclad]</span>
+command = <span class="s">"npx"</span>
+args = [<span class="s">"-y"</span>, <span class="s">"github:abdalrhmanreda/ironclad"</span>]
+
+<span class="c"># or as a skill</span>
+<span class="c"># git clone https://github.com/abdalrhmanreda/ironclad.git ~/.codex/skills/ironclad</span></pre>
+      </div>
+
+      <div class="tools">
+        <div class="tool"><code>ironclad_guide(topic)</code><span><span lang="en">The standards for one topic: overview, storyboard, security, flutter…</span><span lang="ar">معايير موضوع واحد: overview، storyboard، security، flutter…</span></span></div>
+        <div class="tool"><code>ironclad_checklist(stage)</code><span><span lang="en">Before commit, before push, after deploy, data change, Flutter release…</span><span lang="ar">قبل الـ commit، قبل الـ push، بعد الـ deploy، تغيير الداتا، إصدار Flutter…</span></span></div>
+        <div class="tool"><code>ironclad_storyboard_template(language)</code><span><span lang="en">The HTML template, in <code>en</code> or <code>ar</code>.</span><span lang="ar">قالب الـ HTML، بالـ <code>en</code> أو الـ <code>ar</code>.</span></span></div>
+        <div class="tool"><code>ironclad_search(query)</code><span><span lang="en">Every rule that mentions a word.</span><span lang="ar">كل قاعدة فيها كلمة معينة.</span></span></div>
+        <div class="tool"><code>storyboard_project · storyboard_plan · review</code><span><span lang="en">Ready-made prompts. Leave the language empty and the agent asks.</span><span lang="ar">prompts جاهزة. سيب اللغة فاضية والـ agent هيسألك.</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker"><span lang="en">Never broken</span><span lang="ar">مبتتكسرش</span></div>
+      <h2><span lang="en">Ten rules the agent keeps on every task.</span><span lang="ar">عشر قواعد الـ agent بيلتزم بيها في كل مهمة.</span></h2>
+      <ol class="rules">
+        <li><b>01</b><span lang="en"><strong>No new branches</strong> unless you ask.</span><span lang="ar"><strong>مفيش فروع جديدة</strong> غير لما تطلب.</span></li>
+        <li><b>02</b><span lang="en"><strong>Never strand work.</strong> Finished commits get pushed or reported.</span><span lang="ar"><strong>مفيش شغل متساب.</strong> أي commit خلص يتعمله push أو يتقال عليه.</span></li>
+        <li><b>03</b><span lang="en"><strong>Ask before pushing</strong> to a branch that deploys.</span><span lang="ar"><strong>يسأل قبل الـ push</strong> على فرع بيعمل deploy.</span></li>
+        <li><b>04</b><span lang="en"><strong>Never print secrets</strong>, or copy them into code, logs or chat.</span><span lang="ar"><strong>عمره ما يطبع أسرار</strong> ولا ينقلها لكود أو logs أو شات.</span></li>
+        <li><b>05</b><span lang="en"><strong>Done means verified:</strong> what CI runs, run locally.</span><span lang="ar"><strong>خلصت يعني اتأكدت:</strong> اللي الـ CI بيشغله يتشغل محليًا.</span></li>
+        <li><b>06</b><span lang="en"><strong>Report truthfully.</strong> A failure is called a failure.</span><span lang="ar"><strong>يقول الحقيقة.</strong> الفشل يتقال عليه فشل.</span></li>
+        <li><b>07</b><span lang="en"><strong>Look before deleting</strong> or overwriting anything.</span><span lang="ar"><strong>يبص قبل ما يمسح</strong> أو يكتب فوق أي حاجة.</span></li>
+        <li><b>08</b><span lang="en"><strong>Other agents may be editing.</strong> Re-read, never revert their work.</span><span lang="ar"><strong>ممكن agents تانية بتعدل.</strong> يقرا تاني، وعمره ما يرجّع شغلهم.</span></li>
+        <li><b>09</b><span lang="en"><strong>The server decides.</strong> Hiding a button is not security.</span><span lang="ar"><strong>السيرفر هو اللي يقرر.</strong> إخفاء زرار مش أمان.</span></li>
+        <li><b>10</b><span lang="en"><strong>Writes are safe to repeat.</strong> Retries never double-charge.</span><span lang="ar"><strong>أي كتابة آمنة لو اتكررت.</strong> إعادة المحاولة عمرها ما تخصم مرتين.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="final">
+        <div class="kicker"><span lang="en">Open source · MIT</span><span lang="ar">مفتوح المصدر · MIT</span></div>
+        <h2><span lang="en">Give your agent standards it can't forget.</span><span lang="ar">ادّي الـ agent بتاعك معايير مبينساهاش.</span></h2>
+        <p class="sub"><span lang="en">Plain Markdown you can read, fork and extend. The server serves the same files, so editing a rule needs no code.</span><span lang="ar">Markdown عادي تقدر تقراه وتعمله fork وتزوّد عليه. السيرفر بيقدم نفس الملفات، فتعديل أي قاعدة مش محتاج كود.</span></p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/abdalrhmanreda/ironclad"><span lang="en">Star on GitHub</span><span lang="ar">اديها نجمة على GitHub</span></a>
+          <a class="btn" href="#install"><span lang="en">Install</span><span lang="ar">سطّبها</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ironclad · MIT License</span>
+    <span><a href="https://github.com/abdalrhmanreda/ironclad">GitHub</a> · <a href="https://github.com/abdalrhmanreda/ironclad/issues"><span lang="en">Issues</span><span lang="ar">المشاكل</span></a></span>
+  </div>
+</footer>
+
+<script>
+  (() => {
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll("[data-set-lang]");
+    const apply = (lang) => {
+      root.lang = lang;
+      root.dir = lang === "ar" ? "rtl" : "ltr";
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)));
+      try { localStorage.setItem("ironclad-lang", lang); } catch {}
+    };
+    // ?lang=ar or ?lang=en makes a shareable link in one language.
+    let saved = new URLSearchParams(location.search).get("lang");
+    if (saved !== "ar" && saved !== "en") saved = null;
+    try { saved = saved || localStorage.getItem("ironclad-lang"); } catch {}
+    apply(saved || ((navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en"));
+    buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.setLang)));
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const source = document.getElementById(btn.dataset.copy);
+        const text = [...source.childNodes]
+          .filter((n) => !(n.classList && n.classList.contains("p")))
+          .map((n) => n.textContent).join("").trim();
+        try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+        catch { btn.textContent = "Select & copy"; }
+        setTimeout(() => (btn.textContent = "Copy"), 1600);
+      });
+    });
+
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const select = (tab) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        const dir = root.dir === "rtl" ? -step : step;
+        const next = tabs[(i + dir + tabs.length) % tabs.length];
+        select(next); next.focus();
+      });
+    });
+  })();
+</script>
+</body>
+</html>

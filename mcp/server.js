@@ -1,0 +1,267 @@
+#!/usr/bin/env node
+/**
+ * ironclad MCP server.
+ *
+ * Serves the ironclad standards to any MCP client (Claude Code, Claude
+ * Desktop, Codex, Cursor, Windsurf…) over stdio. The skill files are the
+ * single source of truth: this server reads them from the package at start
+ * and never keeps a second copy of the text.
+ */
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+
+const read = (...parts) => readFileSync(join(ROOT, ...parts), "utf8");
+
+// Topic name -> file text, e.g. "security" -> references/security.md.
+const references = Object.fromEntries(
+  readdirSync(join(ROOT, "references"))
+    .filter((file) => file.endsWith(".md"))
+    .sort()
+    .map((file) => [file.replace(/\.md$/, ""), read("references", file)]),
+);
+const skill = read("SKILL.md");
+// Storyboard templates by language: English (left to right) and Arabic (right to left).
+const storyboardTemplates = {
+  en: read("assets", "storyboard.html"),
+  ar: read("assets", "storyboard.ar.html"),
+};
+
+// Agents ask this once, before planning, and work in the answer from then on.
+const LANGUAGE_QUESTION = "Arabic or English? / عربي ولا إنجليزي؟";
+
+const TOPICS = ["overview", ...Object.keys(references)];
+
+// "## Before commit" -> "before-commit", so a stage is a section of checklists.md.
+const slug = (heading) =>
+  heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function sections(markdown) {
+  const out = {};
+  let current = null;
+  for (const line of markdown.split("\n")) {
+    const match = /^## (.+)$/.exec(line);
+    if (match) {
+      current = slug(match[1]);
+      out[current] = [line];
+    } else if (current) {
+      out[current].push(line);
+    }
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.join("\n").trim()]));
+}
+
+const checklists = sections(references.checklists ?? "");
+const STAGES = Object.keys(checklists);
+
+const text = (value) => ({ content: [{ type: "text", text: value }] });
+
+const server = new McpServer({ name: "ironclad", version: pkg.version });
+
+// ── Tools ──────────────────────────────────────────────────────────────
+
+server.registerTool(
+  "ironclad_guide",
+  {
+    title: "ironclad guide",
+    description:
+      "Return the ironclad standards for one topic. Call it before acting on that topic: " +
+      "'overview' (start here), 'storyboard', 'git-workflow', 'engineering', 'idempotency', " +
+      "'debounce-throttle', 'security', 'data-ops', 'web', 'flutter', 'checklists'.",
+    inputSchema: { topic: z.enum(TOPICS).describe("Which standard to read.") },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ topic }) => text(topic === "overview" ? skill : references[topic]),
+);
+
+server.registerTool(
+  "ironclad_checklist",
+  {
+    title: "ironclad checklist",
+    description:
+      "Return the checklist for a stage of work, to run through before saying it's done: " +
+      STAGES.join(", ") + ".",
+    inputSchema: { stage: z.enum(STAGES).describe("The stage you are at.") },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ stage }) => text(checklists[stage]),
+);
+
+server.registerTool(
+  "ironclad_storyboard_template",
+  {
+    title: "ironclad storyboard template",
+    description:
+      "Return the self-contained HTML and CSS template for a project or plan storyboard, " +
+      "in English ('en') or Arabic, right to left ('ar'). Ask the user which language " +
+      "first if they haven't said. Read the 'storyboard' guide for what goes in each section.",
+    inputSchema: {
+      language: z.enum(["en", "ar"]).default("en").describe("Page language: 'en' or 'ar'."),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ language }) => text(storyboardTemplates[language ?? "en"]),
+);
+
+server.registerTool(
+  "ironclad_search",
+  {
+    title: "Search ironclad",
+    description:
+      "Find the ironclad rules that mention a word or phrase (for example 'refresh token', " +
+      "'429', 'migration', 'FLAG_SECURE'). Returns matching lines with their topic.",
+    inputSchema: {
+      query: z.string().min(2).max(100).describe("Word or phrase, case-insensitive."),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ query }) => {
+    const needle = query.toLowerCase();
+    const hits = [];
+    for (const [topic, body] of Object.entries({ overview: skill, ...references })) {
+      body.split("\n").forEach((line, index) => {
+        if (line.toLowerCase().includes(needle)) hits.push(`${topic}:${index + 1}: ${line.trim()}`);
+      });
+    }
+    return text(hits.length ? hits.slice(0, 60).join("\n") : `No rule mentions "${query}".`);
+  },
+);
+
+// ── Resources ──────────────────────────────────────────────────────────
+
+server.registerResource(
+  "skill",
+  "ironclad://skill",
+  { title: "ironclad overview", description: "The core rules and when each reference applies.", mimeType: "text/markdown" },
+  async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: skill }] }),
+);
+
+server.registerResource(
+  "reference",
+  new ResourceTemplate("ironclad://references/{topic}", {
+    list: async () => ({
+      resources: Object.keys(references).map((topic) => ({
+        uri: `ironclad://references/${topic}`,
+        name: topic,
+        mimeType: "text/markdown",
+      })),
+    }),
+    complete: { topic: (value) => Object.keys(references).filter((t) => t.startsWith(value)) },
+  }),
+  { title: "ironclad reference", description: "One ironclad topic in full.", mimeType: "text/markdown" },
+  async (uri, { topic }) => {
+    const body = references[topic];
+    if (body === undefined) throw new Error(`Unknown topic "${topic}".`);
+    return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: body }] };
+  },
+);
+
+server.registerResource(
+  "storyboard-template",
+  "ironclad://assets/storyboard.html",
+  { title: "Storyboard template (English)", description: "Self-contained HTML and CSS storyboard template.", mimeType: "text/html" },
+  async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/html", text: storyboardTemplates.en }] }),
+);
+
+server.registerResource(
+  "storyboard-template-ar",
+  "ironclad://assets/storyboard.ar.html",
+  { title: "Storyboard template (Arabic)", description: "The storyboard template in Arabic, right to left.", mimeType: "text/html" },
+  async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/html", text: storyboardTemplates.ar }] }),
+);
+
+// ── Prompts ────────────────────────────────────────────────────────────
+
+// Each prompt either names the language or tells the agent to ask for it first.
+const languageLine = (language) =>
+  language
+    ? `Work in ${language}: replies, plans and the storyboard. Code and paths stay in English.`
+    : `Before anything else, ask me: "${LANGUAGE_QUESTION}" Then work in my answer: ` +
+      "replies, plans and the storyboard. Code and paths stay in English.";
+
+const userPrompt = (body) => ({ messages: [{ role: "user", content: { type: "text", text: body } }] });
+
+server.registerPrompt(
+  "storyboard_project",
+  {
+    title: "Storyboard this project",
+    description: "Map the current codebase and present it as an HTML storyboard.",
+    argsSchema: { language: z.string().optional().describe("Arabic or English. Left empty, the agent asks first.") },
+  },
+  ({ language }) =>
+    userPrompt(
+      [
+        "Follow the ironclad standards below.",
+        languageLine(language),
+        "Map this codebase and build a project storyboard: one self-contained HTML page,",
+        "started from the ironclad storyboard template for that language",
+        "(ironclad_storyboard_template with 'en' or 'ar'),",
+        "with every section the storyboard guide lists. Read the code, don't guess,",
+        "and cite file paths. No secrets, real IPs or customer data.",
+        "Ask before adding the page to the repository.",
+        "",
+        references.storyboard,
+      ].join("\n"),
+    ),
+);
+
+server.registerPrompt(
+  "storyboard_plan",
+  {
+    title: "Storyboard a new project",
+    description: "Turn an idea into a plan storyboard before any code is written.",
+    argsSchema: {
+      idea: z.string().describe("The project idea, in a few sentences."),
+      language: z.string().optional().describe("Arabic or English. Left empty, the agent asks first."),
+    },
+  },
+  ({ idea, language }) =>
+    userPrompt(
+      [
+        "Follow the ironclad standards below.",
+        languageLine(language),
+        `A new project: ${idea}`,
+        "Ask only the questions you can't sensibly assume (users, must-have features,",
+        "platforms, hard constraints). Then build a plan storyboard from the ironclad",
+        "template: problem, users, features, screens, data, architecture, security model,",
+        "risks and milestones with a definition of done. Write no code until I approve it.",
+        "",
+        references.storyboard,
+      ].join("\n"),
+    ),
+);
+
+server.registerPrompt(
+  "review",
+  {
+    title: "ironclad review",
+    description: "Review the current change or project against the ironclad standards.",
+    argsSchema: {
+      focus: z.string().optional().describe("Optional area: security, idempotency, flutter, data-ops…"),
+      language: z.string().optional().describe("Arabic or English. Left empty, the agent asks first."),
+    },
+  },
+  ({ focus, language }) => {
+    const topic = focus && references[focus] ? focus : null;
+    return userPrompt(
+      [
+        languageLine(language),
+        "Review the current change (or, with no change, the project) against the ironclad",
+        "standards below. Report concrete findings, worst first, each with the file and",
+        "line, why it matters, and the fix. Don't change code until I say so.",
+        "",
+        skill,
+        topic ? `\n${references[topic]}` : `\n${references.checklists}`,
+      ].join("\n"),
+    );
+  },
+);
+
+await server.connect(new StdioServerTransport());

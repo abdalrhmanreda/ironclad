@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<!--
+  ironclad storyboard template, Arabic (right to left).
+
+  Replace every [bracketed] placeholder, delete sections that don't apply,
+  and copy a card, row or step to add more. Keep the file self-contained:
+  no external fonts, scripts or images. Never put secrets, real IPs or
+  customer data in it. Code and paths stay left to right (.path, code).
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>[المشروع] · ستوري بورد</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --text: #141826;
+    --muted: #5b6478;
+    --border: #e3e6ef;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --ok: #0f9d6b;
+    --warn: #b7791f;
+    --risk: #d23c3c;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px rgb(16 24 40 / 0.06);
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", Tahoma, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0f17;
+      --surface: #141927;
+      --surface-2: #1b2133;
+      --text: #e8ebf3;
+      --muted: #9aa3b8;
+      --border: #262d42;
+      --accent: #8b85ff;
+      --accent-soft: #1f2242;
+      --ok: #34d399;
+      --warn: #f6c453;
+      --risk: #ff7676;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  code, .path { font-family: var(--mono); font-size: 0.88em; direction: ltr; unicode-bidi: isolate; }
+  .path { color: var(--muted); }
+  a { color: var(--accent); }
+
+  .wrap { max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+
+  /* Navigation */
+  nav.toc {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--border);
+  }
+  nav.toc ul { display: flex; gap: 4px; overflow-x: auto; list-style: none; margin: 0; padding: 10px 0; }
+  nav.toc a {
+    display: block; white-space: nowrap; padding: 6px 12px; border-radius: 999px;
+    color: var(--muted); text-decoration: none; font-size: 14px;
+  }
+  nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface-2); color: var(--text); }
+
+  /* Hero */
+  header.hero { padding-block: 64px 40px; }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 13px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.1; margin: 8px 0 12px; letter-spacing: -0.02em; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 70ch; margin: 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 20px; }
+  .badge {
+    padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid transparent;
+  }
+  .meta { margin-block-start: 16px; color: var(--muted); font-size: 14px; }
+
+  /* Sections */
+  section { padding-block: 36px; scroll-margin-block-start: 64px; }
+  h2 { font-size: 26px; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .section-lede { color: var(--muted); margin: 0 0 24px; max-width: 75ch; }
+  h3 { font-size: 17px; margin: 0 0 6px; }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .card p { margin: 0 0 10px; color: var(--muted); }
+  .card .path { display: block; margin-block-start: 8px; }
+  .card ul { margin: 8px 0 0; padding-inline-start: 18px; color: var(--muted); }
+
+  /* Stats */
+  .stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .stat .num { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+  .stat .label { color: var(--muted); font-size: 14px; }
+
+  /* Feature groups */
+  .group-title { font-size: 14px; font-weight: 600; color: var(--muted); margin: 24px 0 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 10px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+
+  /* Architecture diagram */
+  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 680px; height: auto; color: var(--muted); }
+  .diagram .box { fill: var(--surface-2); stroke: var(--border); }
+  .diagram .box.primary { fill: var(--accent-soft); stroke: var(--accent); }
+  .diagram text { fill: var(--text); font: 14px var(--font); }
+  .diagram .small { fill: var(--muted); font-size: 12px; }
+  .diagram .line { stroke: var(--muted); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+
+  /* Data model */
+  .entity h3 { font-family: var(--mono); font-size: 15px; }
+  .entity ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  .entity li { padding-block: 4px; border-block-start: 1px dashed var(--border); font-size: 14px; color: var(--muted); }
+  .entity li:first-child { border-block-start: 0; }
+
+  /* Journeys and pipeline */
+  ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 12px 0 0; }
+  ol.steps li { counter-increment: step; position: relative; padding-inline-start: 40px; padding-block: 6px; color: var(--muted); }
+  ol.steps li::before {
+    content: counter(step); position: absolute; inset-inline-start: 0; top: 6px;
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700;
+  }
+  .pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pipeline .stage { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+  .pipeline .arrow { color: var(--muted); }
+  [dir="rtl"] .pipeline .arrow { transform: scaleX(-1); }
+
+  /* Risks */
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  th, td { text-align: start; padding: 12px 14px; border-block-end: 1px solid var(--border); vertical-align: top; font-size: 14px; }
+  th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-block-end: 0; }
+  .sev { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .sev.high { color: var(--risk); background: color-mix(in srgb, var(--risk) 12%, transparent); }
+  .sev.medium { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+  .sev.low { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .table-wrap { overflow-x: auto; }
+
+  /* Milestones */
+  .milestone .phase { color: var(--accent); font-weight: 700; font-size: 13px; }
+  .done { margin-block-start: 10px; font-size: 13px; color: var(--ok); }
+
+  /* Arabic script is never uppercased or letter-spaced. */
+  .eyebrow, .group-title { text-transform: none; letter-spacing: 0; }
+  h1, h2, .stat .num { letter-spacing: 0; }
+  .diagram svg { direction: ltr; }
+
+  footer { padding-block: 40px 64px; color: var(--muted); font-size: 13px; }
+
+  @media print {
+    nav.toc { display: none; }
+    body { background: #fff; }
+    .card, table, .diagram { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="toc" aria-label="الأقسام">
+  <div class="wrap">
+    <ul>
+      <li><a href="#glance">نظرة سريعة</a></li>
+      <li><a href="#features">المميزات</a></li>
+      <li><a href="#architecture">المعمارية</a></li>
+      <li><a href="#data">البيانات</a></li>
+      <li><a href="#journeys">رحلات المستخدم</a></li>
+      <li><a href="#security">الأمان</a></li>
+      <li><a href="#delivery">النشر</a></li>
+      <li><a href="#risks">المخاطر</a></li>
+      <li><a href="#milestones">المراحل</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">[ستوري بورد مشروع | ستوري بورد خطة]</div>
+    <h1>[اسم المشروع]</h1>
+    <p class="lede">[جملة واحدة: ماذا يفعل المشروع، ولمن.]</p>
+    <div class="badges">
+      <span class="badge">[إطار الباك إند]</span>
+      <span class="badge">[إطار الفرونت إند أو الموبايل]</span>
+      <span class="badge">[قاعدة البيانات]</span>
+      <span class="badge">[الاستضافة]</span>
+    </div>
+    <div class="meta">[التاريخ] · [المستودعات] · أُعدّ من الكود عند <code>[commit]</code></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="glance">
+    <h2>نظرة سريعة</h2>
+    <p class="section-lede">[سطران عن شكل المشروع وحالته الآن.]</p>
+    <div class="grid stats">
+      <div class="card stat"><div class="num">[3]</div><div class="label">مستودعات</div></div>
+      <div class="card stat"><div class="num">[24]</div><div class="label">ميزة</div></div>
+      <div class="card stat"><div class="num">[86]</div><div class="label">API endpoint</div></div>
+      <div class="card stat"><div class="num">[840]</div><div class="label">اختبار</div></div>
+      <div class="card stat"><div class="num">[2]</div><div class="label">بيئات</div></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>المميزات</h2>
+    <p class="section-lede">ماذا يفعل كل جزء، وأين يوجد، وبماذا يرتبط.</p>
+
+    <div class="group-title">[المجال، مثلاً الحسابات]</div>
+    <div class="grid">
+      <article class="card">
+        <h3>[اسم الميزة]</h3>
+        <p>[ماذا تقدم للمستخدم، في جملة أو اثنتين.]</p>
+        <span class="path">[backend/app/views.py · web/src/app/route/page.tsx]</span>
+        <div class="tags"><span class="tag">[API]</span><span class="tag">[جدول]</span><span class="tag">[مهمة مجدولة]</span></div>
+      </article>
+      <article class="card">
+        <h3>[اسم الميزة]</h3>
+        <p>[ماذا تقدم للمستخدم.]</p>
+        <span class="path">[path/to/code]</span>
+        <div class="tags"><span class="tag">[تعتمد على]</span></div>
+      </article>
+    </div>
+
+    <div class="group-title">[مجال آخر]</div>
+    <div class="grid">
+      <article class="card">
+        <h3>[اسم الميزة]</h3>
+        <p>[ماذا تقدم للمستخدم.]</p>
+        <span class="path">[path/to/code]</span>
+      </article>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2>المعمارية</h2>
+    <p class="section-lede">[كيف تمر الطلبات، وأين تُحفظ البيانات.]</p>
+    <div class="diagram">
+      <svg viewBox="0 0 900 300" role="img" aria-labelledby="arch-title">
+        <title id="arch-title">[يتصل العملاء بالـ API عبر reverse proxy، ويستخدم الـ API قاعدة البيانات والتخزين والمهام المجدولة]</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.6"/>
+          </marker>
+        </defs>
+        <rect class="box" x="20" y="40" width="160" height="64" rx="12"/>
+        <text x="100" y="70" text-anchor="middle">[تطبيق الويب]</text>
+        <text class="small" x="100" y="90" text-anchor="middle">[الإطار]</text>
+
+        <rect class="box" x="20" y="180" width="160" height="64" rx="12"/>
+        <text x="100" y="210" text-anchor="middle">[تطبيق الموبايل]</text>
+        <text class="small" x="100" y="230" text-anchor="middle">[الإطار]</text>
+
+        <rect class="box" x="260" y="110" width="150" height="64" rx="12"/>
+        <text x="335" y="140" text-anchor="middle">[Reverse proxy]</text>
+        <text class="small" x="335" y="160" text-anchor="middle">[TLS، headers]</text>
+
+        <rect class="box primary" x="490" y="110" width="160" height="64" rx="12"/>
+        <text x="570" y="140" text-anchor="middle">[API]</text>
+        <text class="small" x="570" y="160" text-anchor="middle">[الإطار]</text>
+
+        <rect class="box" x="730" y="20" width="150" height="56" rx="12"/>
+        <text x="805" y="53" text-anchor="middle">[قاعدة البيانات]</text>
+        <rect class="box" x="730" y="114" width="150" height="56" rx="12"/>
+        <text x="805" y="147" text-anchor="middle">[تخزين الملفات]</text>
+        <rect class="box" x="730" y="208" width="150" height="56" rx="12"/>
+        <text x="805" y="241" text-anchor="middle">[API خارجي]</text>
+
+        <path class="line" d="M180 72 C220 72 220 130 258 135"/>
+        <path class="line" d="M180 212 C220 212 220 155 258 150"/>
+        <path class="line" d="M410 142 L488 142"/>
+        <path class="line" d="M650 130 C690 120 690 50 728 48"/>
+        <path class="line" d="M650 142 L728 142"/>
+        <path class="line" d="M650 155 C690 165 690 236 728 236"/>
+      </svg>
+    </div>
+    <div class="grid" style="margin-block-start:16px">
+      <div class="card"><h3>[المهام المجدولة]</h3><p>[ما الذي يعمل بمؤقت، وكم مرة.]</p></div>
+      <div class="card"><h3>[خدمات خارجية]</h3><p>[تسجيل الدخول، الدفع، مصادر البيانات، الإيميل.]</p></div>
+    </div>
+  </section>
+
+  <section id="data">
+    <h2>نموذج البيانات</h2>
+    <p class="section-lede">[الكيانات الأساسية والعلاقات بينها.]</p>
+    <div class="grid">
+      <div class="card entity">
+        <h3>[table_name]</h3>
+        <ul><li>[الحقل] · [النوع]</li><li>[العلاقة] ← [كيان آخر]</li><li>[unique على (a, b)]</li></ul>
+      </div>
+      <div class="card entity">
+        <h3>[table_name]</h3>
+        <ul><li>[الحقل] · [النوع]</li><li>[العلاقة] ← [كيان آخر]</li></ul>
+      </div>
+      <div class="card entity">
+        <h3>[table_name]</h3>
+        <ul><li>[الحقل] · [النوع]</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="journeys">
+    <h2>رحلات المستخدم</h2>
+    <p class="section-lede">[أهم المسارات، خطوة بخطوة.]</p>
+    <div class="grid">
+      <div class="card">
+        <h3>[التسجيل وتسجيل الدخول]</h3>
+        <ol class="steps"><li>[خطوة]</li><li>[خطوة]</li><li>[خطوة]</li></ol>
+      </div>
+      <div class="card">
+        <h3>[المهمة الأساسية]</h3>
+        <ol class="steps"><li>[خطوة]</li><li>[خطوة]</li><li>[خطوة]</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="security">
+    <h2>نموذج الأمان</h2>
+    <p class="section-lede">كيف نتعرف على المستخدم، وكيف تُحدد الصلاحيات، وكيف تُحفظ البيانات الحساسة.</p>
+    <div class="grid">
+      <div class="card"><h3>التحقق من الهوية</h3><p>[أنواع الـ tokens، ومكان تخزين كل منها، والتجديد والإلغاء.]</p></div>
+      <div class="card"><h3>الصلاحيات</h3><p>[كتالوج الصلاحيات، تقييد الوصول لكل عنصر، عزل العملاء.]</p></div>
+      <div class="card"><h3>الأسرار</h3><p>[أين توجد الإعدادات. اذكر أسماء المتغيرات، ولا تذكر قيمها أبدًا.]</p></div>
+      <div class="card"><h3>الرفع والملفات</h3><p>[الأنواع المسموحة، التخزين الخاص، الروابط الموقّعة.]</p></div>
+    </div>
+  </section>
+
+  <section id="delivery">
+    <h2>النشر</h2>
+    <p class="section-lede">[كيف يصل الـ commit إلى الإنتاج، وكيف تُحمى البيانات.]</p>
+    <div class="pipeline" aria-label="خط النشر">
+      <span class="stage">[push على الفرع]</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="stage">[lint · types · اختبارات]</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="stage">[بناء الـ image]</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="stage">[migrations]</span><span class="arrow" aria-hidden="true">→</span>
+      <span class="stage">[فحص السلامة · التراجع]</span>
+    </div>
+    <div class="grid" style="margin-block-start:16px">
+      <div class="card"><h3>البيئات</h3><p>[المحلي والـ staging والإنتاج، وأي فرع يُنشر إلى أين.]</p></div>
+      <div class="card"><h3>النسخ الاحتياطي</h3><p>[الجدول، ومدة الحفظ، والنسخة خارج السيرفر، وآخر تجربة استرجاع.]</p></div>
+    </div>
+  </section>
+
+  <section id="risks">
+    <h2>المخاطر والثغرات</h2>
+    <p class="section-lede">[ما قد يضر المشروع، الأخطر أولًا. في ستوري بورد الخطة: الأسئلة المفتوحة.]</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الخطورة</th><th>الملاحظة</th><th>المكان</th><th>الحل المقترح</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sev high">عالية</span></td><td>[الملاحظة]</td><td><span class="path">[path]</span></td><td>[الحل]</td></tr>
+          <tr><td><span class="sev medium">متوسطة</span></td><td>[الملاحظة]</td><td><span class="path">[path]</span></td><td>[الحل]</td></tr>
+          <tr><td><span class="sev low">منخفضة</span></td><td>[الملاحظة]</td><td><span class="path">[path]</span></td><td>[الحل]</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="milestones">
+    <h2>المراحل</h2>
+    <p class="section-lede">[ستوري بورد الخطة: ترتيب البناء. ستوري بورد المشروع: الخطوات التالية المقترحة.]</p>
+    <div class="grid">
+      <div class="card milestone">
+        <div class="phase">المرحلة 1</div>
+        <h3>[الأساس]</h3>
+        <ul><li>[بند]</li><li>[بند]</li></ul>
+        <div class="done">تكتمل عندما: [فحص يستطيع أي شخص تشغيله]</div>
+      </div>
+      <div class="card milestone">
+        <div class="phase">المرحلة 2</div>
+        <h3>[المميزات الأساسية]</h3>
+        <ul><li>[بند]</li></ul>
+        <div class="done">تكتمل عندما: [فحص]</div>
+      </div>
+      <div class="card milestone">
+        <div class="phase">المرحلة 3</div>
+        <h3>[الإطلاق]</h3>
+        <ul><li>[بند]</li></ul>
+        <div class="done">تكتمل عندما: [فحص]</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">أُنشئ بقالب ironclad للستوري بورد. لا يحتوي على أي أسرار عن قصد.</div>
+</footer>
+
+</body>
+</html>

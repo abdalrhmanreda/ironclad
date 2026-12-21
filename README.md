@@ -1,0 +1,210 @@
+# ironclad
+
+**Engineering and security standards for AI coding agents.** One skill, also
+served as an MCP server, that makes Claude, Codex, Cursor and other agents
+work like a careful senior engineer:
+
+- **Arabic or English.** The first thing the agent asks is which language you
+  want. Plans, storyboards and reports follow your answer; code stays in
+  English.
+- **Storyboard first.** On an unfamiliar codebase, the agent maps it and hands
+  you a modern HTML page explaining every feature, the architecture, the data,
+  the journeys and the risks. On a new project it storyboards the plan before
+  writing code.
+- **Git discipline.** No surprise branches, no stranded commits, no pushes to
+  deploying branches without a yes, and a clear git report at the end of every
+  task.
+- **Verified work.** It runs what CI runs before it says "done", and reports
+  failures as failures.
+- **Idempotency.** Idempotency keys, double-tap guards, outboxes, and scripts
+  that are safe to run twice.
+- **Debounce, throttle and rate limits.** Search inputs, stale responses,
+  single-flight token refresh, retries with backoff, and brute-force limits per
+  IP and per account.
+- **Security.** Permission-based authorization, token storage, secrets,
+  upload validation, headers and CSP, container and server hardening,
+  dependency audits, and verified backups with an off-server copy.
+- **Data operations.** Dry runs, natural-key transfers, migrations, deletes and
+  restores without surprises.
+- **Web and Flutter.** Concrete conventions for REST backends, React/Next.js
+  frontends and Flutter apps (feature-first, Cubit, Dio, secure storage,
+  RTL-first localization, release hardening).
+
+**Website:** [abdalrhmanreda.github.io/ironclad](https://abdalrhmanreda.github.io/ironclad/) · [العربية](#بالعربي)
+
+## What's inside
+
+```
+SKILL.md                  the skill: core rules and when each reference applies
+references/
+  storyboard.md           how to map a project and build its storyboard
+  git-workflow.md         branches, commits, pushing, merging old branches
+  engineering.md          code, config, APIs, database, verification, jobs
+  idempotency.md          keys, natural uniqueness, client guards, scripts
+  debounce-throttle.md    debounce, stale responses, single flight, retries, rate limits
+  security.md             authz, tokens, secrets, uploads, web, servers, backups, privacy
+  data-ops.md             migrations, transfers, deletes, restores, environments
+  web.md                  web backends (Django/DRF notes) and frontends (Next.js notes)
+  flutter.md              Flutter structure, networking, security, UI, release
+  checklists.md           new project, commit, push, deploy, data change, release
+assets/storyboard.html    storyboard template, English (light/dark, printable)
+assets/storyboard.ar.html storyboard template, Arabic, right to left
+mcp/server.js             the MCP server
+docs/index.html           the landing page (GitHub Pages)
+```
+
+## Install as a skill
+
+**Claude Code** (all projects):
+
+```bash
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironclad
+```
+
+For one project only, clone it into `.claude/skills/ironclad` inside that
+project instead.
+
+**Codex CLI:**
+
+```bash
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.codex/skills/ironclad
+```
+
+Update later with `git -C <path> pull`.
+
+## Install as an MCP server
+
+Requires Node.js 18 or newer. The server runs over stdio and needs no keys.
+
+**Claude Code:**
+
+```bash
+claude mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
+```
+
+**Claude Desktop** (`claude_desktop_config.json`), **Cursor**
+(`.cursor/mcp.json`) and **Windsurf** (`mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ironclad": {
+      "command": "npx",
+      "args": ["-y", "github:abdalrhmanreda/ironclad"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "ironclad": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "github:abdalrhmanreda/ironclad"]
+    }
+  }
+}
+```
+
+**Codex CLI** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.ironclad]
+command = "npx"
+args = ["-y", "github:abdalrhmanreda/ironclad"]
+```
+
+### What the server offers
+
+| Kind | Name | Use |
+| --- | --- | --- |
+| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `flutter`… |
+| Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `after-deploy`, `data-change`, `security-review`, `flutter-release`, `end-of-task` |
+| Tool | `ironclad_storyboard_template(language)` | The HTML template, `en` or `ar` |
+| Tool | `ironclad_search(query)` | Every rule that mentions a word |
+| Resource | `ironclad://skill`, `ironclad://references/{topic}`, `ironclad://assets/storyboard.html`, `ironclad://assets/storyboard.ar.html` | The same files, for clients that read resources |
+| Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)` | Ready-made starts. Leave `language` empty and the agent asks first |
+
+To make an agent use it on every task, add this to the project's `AGENTS.md`
+or `CLAUDE.md`:
+
+```markdown
+Follow the ironclad standards. Before your first change in this repo, call
+`ironclad_guide` with `overview`, then the topic you're working on. Run
+`ironclad_checklist` before you commit, push or say you're done.
+```
+
+## Use it
+
+- "Storyboard this project for me."
+- "I want to build a bus tracking app for schools. Storyboard it first."
+- "Review this change with ironclad, focus on security."
+- "Move these tables from staging to production without duplicates."
+
+The agent asks "Arabic or English?" before it plans anything, then works in
+your answer. The standards themselves are in English, which agents follow most
+reliably.
+
+## Develop
+
+```bash
+npm install
+npm test        # starts the server and checks every tool, resource and prompt
+```
+
+The Markdown files are the single source of truth. The server reads them at
+start, so editing a reference needs no code change. Keep references free of
+anything specific to one company or product.
+
+## Contributing
+
+Issues and pull requests are welcome. A good rule comes from a real incident
+or a real review finding, says *why*, and is short enough to follow.
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+## بالعربي
+
+**ironclad** هي skill للـ AI coding agents، وكمان MCP server، بتخلي Claude وCodex
+وCursor وغيرهم يشتغلوا زي senior engineer حريص:
+
+- **عربي أو إنجليزي:** أول حاجة الـ agent بيسألها: عايز عربي ولا إنجليزي؟ وبعدها
+  كل الخطط والستوري بورد والتقارير بلغتك، والكود يفضل بالإنجليزي.
+- **الـ Storyboard الأول:** لما الـ agent يدخل على مشروع، يفهمه ويعملك صفحة HTML
+  بتصميم حديث فيها كل الـ features والـ architecture والداتا والمخاطر. ولو مشروع
+  جديد، يعمل storyboard للخطة قبل أي كود.
+- **انضباط في git:** مفيش فروع من غير ما تطلب، ومفيش commits متسابة من غير push،
+  ومفيش push على فرع بيعمل deploy من غير موافقتك.
+- **شغل متحقق منه:** بيشغل نفس فحوصات الـ CI قبل ما يقول خلصت.
+- **الـ Idempotency والـ Debounce والـ Rate limits**، و**الأمان** من الصلاحيات
+  والـ tokens لحد السيرفر والباك أب، و**عمليات الداتا** من غير مفاجآت.
+- قواعد عملية للـ **Web** وللـ **Flutter**.
+
+**التسطيب كـ skill في Claude Code:**
+
+```bash
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironclad
+```
+
+**التسطيب كـ MCP server في Claude Code:**
+
+```bash
+claude mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
+```
+
+ولباقي الأدوات (Claude Desktop وCursor وVS Code وCodex) استخدم الإعدادات اللي
+فوق في جزء "Install as an MCP server".
+
+الموقع: [abdalrhmanreda.github.io/ironclad](https://abdalrhmanreda.github.io/ironclad/?lang=ar)
+
+القالب العربي للستوري بورد (من اليمين للشمال) موجود في `assets/storyboard.ar.html`.
+والقواعد نفسها مكتوبة بالإنجليزي لأن الـ agents بتلتزم بيها
+أدق كده.
