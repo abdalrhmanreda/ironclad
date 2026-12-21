@@ -28,14 +28,19 @@ const references = Object.fromEntries(
     .map((file) => [file.replace(/\.md$/, ""), read("references", file)]),
 );
 const skill = read("SKILL.md");
-// Storyboard templates by language: English (left to right) and Arabic (right to left).
-const storyboardTemplates = {
-  en: read("assets", "storyboard.html"),
-  ar: read("assets", "storyboard.ar.html"),
+// One storyboard template serves English, Arabic and both; only the <html>
+// attributes differ, so the agent gets it ready for the chosen language.
+const storyboardTemplate = read("assets", "storyboard.html");
+const HTML_ATTRS = {
+  en: 'lang="en" dir="ltr" data-langs="en"',
+  ar: 'lang="ar" dir="rtl" data-langs="ar"',
+  both: 'lang="ar" dir="rtl" data-langs="ar en"',
 };
+const storyboardFor = (language) =>
+  storyboardTemplate.replace('<html lang="en" dir="ltr" data-langs="en">', `<html ${HTML_ATTRS[language]}>`);
 
 // Agents ask this once, before planning, and work in the answer from then on.
-const LANGUAGE_QUESTION = "Arabic or English? / عربي ولا إنجليزي؟";
+const LANGUAGE_QUESTION = "Arabic, English, or both? / عربي، إنجليزي، ولا الاتنين؟";
 
 const TOPICS = ["overview", ...Object.keys(references)];
 
@@ -99,15 +104,16 @@ server.registerTool(
   {
     title: "ironclad storyboard template",
     description:
-      "Return the self-contained HTML and CSS template for a project or plan storyboard, " +
-      "in English ('en') or Arabic, right to left ('ar'). Ask the user which language " +
-      "first if they haven't said. Read the 'storyboard' guide for what goes in each section.",
+      "Return the self-contained storyboard template (HTML, CSS and a small inline script: " +
+      "themes, search, filters, print), set up for English ('en'), Arabic, right to left " +
+      "('ar'), or both with a language switch ('both'). Ask the user which first if they " +
+      "haven't said. Read the 'storyboard' guide for what goes in each section.",
     inputSchema: {
-      language: z.enum(["en", "ar"]).default("en").describe("Page language: 'en' or 'ar'."),
+      language: z.enum(["en", "ar", "both"]).default("en").describe("Page language: 'en', 'ar' or 'both'."),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
-  async ({ language }) => text(storyboardTemplates[language ?? "en"]),
+  async ({ language }) => text(storyboardFor(language ?? "en")),
 );
 
 server.registerTool(
@@ -166,15 +172,8 @@ server.registerResource(
 server.registerResource(
   "storyboard-template",
   "ironclad://assets/storyboard.html",
-  { title: "Storyboard template (English)", description: "Self-contained HTML and CSS storyboard template.", mimeType: "text/html" },
-  async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/html", text: storyboardTemplates.en }] }),
-);
-
-server.registerResource(
-  "storyboard-template-ar",
-  "ironclad://assets/storyboard.ar.html",
-  { title: "Storyboard template (Arabic)", description: "The storyboard template in Arabic, right to left.", mimeType: "text/html" },
-  async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/html", text: storyboardTemplates.ar }] }),
+  { title: "Storyboard template", description: "Self-contained storyboard template for English, Arabic or both.", mimeType: "text/html" },
+  async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/html", text: storyboardTemplate }] }),
 );
 
 // ── Prompts ────────────────────────────────────────────────────────────
@@ -193,7 +192,7 @@ server.registerPrompt(
   {
     title: "Storyboard this project",
     description: "Map the current codebase and present it as an HTML storyboard.",
-    argsSchema: { language: z.string().optional().describe("Arabic or English. Left empty, the agent asks first.") },
+    argsSchema: { language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first.") },
   },
   ({ language }) =>
     userPrompt(
@@ -202,7 +201,7 @@ server.registerPrompt(
         languageLine(language),
         "Map this codebase and build a project storyboard: one self-contained HTML page,",
         "started from the ironclad storyboard template for that language",
-        "(ironclad_storyboard_template with 'en' or 'ar'),",
+        "(ironclad_storyboard_template with 'en', 'ar' or 'both'),",
         "with every section the storyboard guide lists. Read the code, don't guess,",
         "and cite file paths. No secrets, real IPs or customer data.",
         "Ask before adding the page to the repository.",
@@ -219,7 +218,7 @@ server.registerPrompt(
     description: "Turn an idea into a plan storyboard before any code is written.",
     argsSchema: {
       idea: z.string().describe("The project idea, in a few sentences."),
-      language: z.string().optional().describe("Arabic or English. Left empty, the agent asks first."),
+      language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first."),
     },
   },
   ({ idea, language }) =>
@@ -245,7 +244,7 @@ server.registerPrompt(
     description: "Review the current change or project against the ironclad standards.",
     argsSchema: {
       focus: z.string().optional().describe("Optional area: security, idempotency, flutter, data-ops…"),
-      language: z.string().optional().describe("Arabic or English. Left empty, the agent asks first."),
+      language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first."),
     },
   },
   ({ focus, language }) => {

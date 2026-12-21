@@ -1,405 +1,919 @@
 <!DOCTYPE html>
 <!--
-  ironclad storyboard template.
+  ironclad storyboard template, v2.
 
-  Replace every [bracketed] placeholder, delete sections that don't apply,
-  and copy a card, row or step to add more. Keep the file self-contained:
-  no external fonts, scripts or images. Never put secrets, real IPs or
-  customer data in it.
+  One file for English, Arabic or both. Set the language on <html>:
+    English only:  lang="en" dir="ltr" data-langs="en"
+    Arabic only:   lang="ar" dir="rtl" data-langs="ar"
+    Both:          lang="<first>" dir="<its dir>" data-langs="ar en"  (shows a switch)
+  Built-in labels already exist in both languages as <span lang="en"> and
+  <span lang="ar"> pairs; the other language hides itself. Write your own
+  content in the chosen language without a lang attribute, or as a pair of
+  lang spans when the page has both.
 
-  Right-to-left: set lang="ar" dir="rtl" on <html>. The layout uses logical
-  properties, so it mirrors by itself. Code and paths keep dir="ltr".
+  Copy <style> and <script> exactly as they are. Replace [bracketed]
+  placeholders, copy a row or item to add more, and delete a section marked
+  optional when there is nothing true to put in it. No external fonts,
+  scripts or images. Never put secrets, real IPs or customer data in it.
 -->
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-langs="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>[Project] · Storyboard</title>
+<script>
+  // Before paint: theme and language from ?theme= / ?lang= or the last choice.
+  (function () {
+    var d = document.documentElement, q = new URLSearchParams(location.search), s = {};
+    try { s = JSON.parse(localStorage.getItem("ironclad-storyboard") || "{}"); } catch (e) {}
+    var theme = q.get("theme") || s.theme;
+    if (theme === "light" || theme === "dark") d.setAttribute("data-theme", theme);
+    var langs = (d.getAttribute("data-langs") || d.lang).split(/\s+/);
+    var lang = q.get("lang") || s.lang;
+    if (langs.indexOf(lang) > -1) { d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; }
+    d.classList.add("js");
+  })();
+</script>
 <style>
+  /* Palette: drafting paper by day, blueprint by night. */
   :root {
-    --bg: #f6f7fb;
-    --surface: #ffffff;
-    --surface-2: #f0f2f8;
-    --text: #141826;
-    --muted: #5b6478;
-    --border: #e3e6ef;
-    --accent: #4f46e5;
-    --accent-soft: #eef0ff;
-    --ok: #0f9d6b;
-    --warn: #b7791f;
-    --risk: #d23c3c;
-    --radius: 16px;
-    --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px rgb(16 24 40 / 0.06);
-    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", Tahoma, sans-serif;
+    --paper: #f4f6f8;
+    --sheet: #fbfcfd;
+    --wash: #e9eef3;
+    --ink: #13233a;
+    --muted: #4c5e73;
+    --faint: #7a8ba0;
+    --rule: #cdd6e0;
+    --grid: rgb(31 95 191 / 0.1);
+    --blue: #1f5fbf;
+    --blue-wash: rgb(31 95 191 / 0.09);
+    --red: #b8322a;
+    --red-wash: rgb(184 50 42 / 0.08);
+    --amber: #9a6400;
+    --amber-wash: rgb(154 100 0 / 0.1);
+    --green: #22744a;
+    --green-wash: rgb(34 116 74 / 0.1);
+    --repo-a: #1f5fbf; --repo-b: #7a3fb0; --repo-c: #0f7f86; --repo-d: #a8551a;
+    --display: "DIN Condensed", "DIN Alternate", "Bahnschrift SemiCondensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+    --text: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --arabic: "SF Arabic", "Noto Kufi Arabic", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    color-scheme: light dark;
+    --radius: 6px;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0c0f17;
-      --surface: #141927;
-      --surface-2: #1b2133;
-      --text: #e8ebf3;
-      --muted: #9aa3b8;
-      --border: #262d42;
-      --accent: #8b85ff;
-      --accent-soft: #1f2242;
-      --ok: #34d399;
-      --warn: #f6c453;
-      --risk: #ff7676;
-      --shadow: none;
+    :root:not([data-theme="light"]) {
+      --paper: #0b2440; --sheet: #0f2c4d; --wash: #143660; --ink: #e8eff8; --muted: #a9bcd3; --faint: #7f97b4;
+      --rule: #2a4d75; --grid: rgb(142 193 255 / 0.07); --blue: #8ec1ff; --blue-wash: rgb(142 193 255 / 0.12);
+      --red: #ff8a80; --red-wash: rgb(255 138 128 / 0.12); --amber: #f2c14e; --amber-wash: rgb(242 193 78 / 0.12);
+      --green: #6fd3a0; --green-wash: rgb(111 211 160 / 0.12);
+      --repo-a: #8ec1ff; --repo-b: #c9a2ff; --repo-c: #6fd6dc; --repo-d: #ffb27a;
+      color-scheme: dark;
     }
   }
+  :root[data-theme="dark"] {
+    --paper: #0b2440; --sheet: #0f2c4d; --wash: #143660; --ink: #e8eff8; --muted: #a9bcd3; --faint: #7f97b4;
+    --rule: #2a4d75; --grid: rgb(142 193 255 / 0.07); --blue: #8ec1ff; --blue-wash: rgb(142 193 255 / 0.12);
+    --red: #ff8a80; --red-wash: rgb(255 138 128 / 0.12); --amber: #f2c14e; --amber-wash: rgb(242 193 78 / 0.12);
+    --green: #6fd3a0; --green-wash: rgb(111 211 160 / 0.12);
+    --repo-a: #8ec1ff; --repo-b: #c9a2ff; --repo-c: #6fd6dc; --repo-d: #ffb27a;
+    color-scheme: dark;
+  }
+
+  /* Language: only the active language's labels show. */
+  html[lang="en"] [lang="ar"]:not(html), html[lang="ar"] [lang="en"]:not(html) { display: none !important; }
+  html:not(.js) .needs-js { display: none !important; }
+
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.6 var(--font);
-    -webkit-font-smoothing: antialiased;
-  }
-  code, .path { font-family: var(--mono); font-size: 0.88em; direction: ltr; unicode-bidi: isolate; }
-  .path { color: var(--muted); }
-  a { color: var(--accent); }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+  html[lang="ar"] body { font-family: var(--arabic); line-height: 1.85; }
+  code, .path, pre, kbd { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+  code { font-size: 0.86em; background: var(--wash); padding: 1px 5px; border-radius: 4px; }
+  .path { font-size: 13px; color: var(--muted); word-break: break-word; }
+  a { color: var(--blue); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: 0.005em; line-height: 1.1; margin: 0; }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { font-family: var(--arabic); letter-spacing: 0; line-height: 1.35; }
+  p { margin: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .wrap { max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+  /* Toolbar */
+  .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--rule); }
+  .bar .title { font-family: var(--display); font-size: 20px; font-weight: 700; margin-inline-end: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[lang="ar"] .bar .title { font-family: var(--arabic); font-size: 16px; }
+  .progress { position: absolute; inset-inline-start: 0; bottom: -1px; height: 2px; width: calc(var(--read, 0) * 100%); background: var(--blue); }
+  .search { display: flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--radius); padding: 0 10px; height: 34px; min-width: 0; }
+  .search input { all: unset; width: 190px; font-size: 14px; color: var(--ink); }
+  .search input::placeholder { color: var(--faint); }
+  .search kbd { font-size: 11px; color: var(--faint); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; background: var(--sheet); }
+  .seg button, .tool { all: unset; cursor: pointer; font-size: 13px; padding: 7px 10px; color: var(--muted); line-height: 1.2; }
+  .seg button + button { border-inline-start: 1px solid var(--rule); }
+  .seg button[aria-pressed="true"] { background: var(--blue-wash); color: var(--blue); font-weight: 600; }
+  .tool { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+  .tool[aria-pressed="true"] { color: var(--blue); border-color: var(--blue); }
+  .seg button:focus-visible, .tool:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  html:not([data-langs~="ar"]) .lang-switch, html:not([data-langs~="en"]) .lang-switch { display: none; }
+  .hits { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
-  /* Navigation */
-  nav.toc {
-    position: sticky; top: 0; z-index: 5;
-    background: color-mix(in srgb, var(--bg) 85%, transparent);
-    backdrop-filter: blur(10px);
-    border-block-end: 1px solid var(--border);
-  }
-  nav.toc ul { display: flex; gap: 4px; overflow-x: auto; list-style: none; margin: 0; padding: 10px 0; }
-  nav.toc a {
-    display: block; white-space: nowrap; padding: 6px 12px; border-radius: 999px;
-    color: var(--muted); text-decoration: none; font-size: 14px;
-  }
-  nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface-2); color: var(--text); }
+  /* Frame: sheet index on the side, the sheet itself in the middle. */
+  .frame { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  .index { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 88px); overflow: auto; padding-block: 28px; }
+  .index ol { list-style: none; margin: 0; padding: 0; counter-reset: sheet; }
+  .index li { counter-increment: sheet; }
+  .index a { display: grid; grid-template-columns: 30px 1fr; gap: 6px; padding: 6px 10px; border-radius: var(--radius); color: var(--muted); text-decoration: none; font-size: 14px; }
+  .index a::before { content: counter(sheet, decimal-leading-zero); font: 12px/1.9 var(--mono); color: var(--faint); }
+  .index a:hover { background: var(--wash); color: var(--ink); }
+  .index a[aria-current="true"] { background: var(--blue-wash); color: var(--blue); font-weight: 600; }
+  .index a[aria-current="true"]::before { color: var(--blue); }
+  main { min-width: 0; padding-block: 28px 80px; }
 
-  /* Hero */
-  header.hero { padding-block: 64px 40px; }
-  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 13px; }
-  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.1; margin: 8px 0 12px; letter-spacing: -0.02em; }
-  .lede { font-size: 19px; color: var(--muted); max-width: 70ch; margin: 0; }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 20px; }
-  .badge {
-    padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
-    background: var(--accent-soft); color: var(--accent); border: 1px solid transparent;
-  }
-  .meta { margin-block-start: 16px; color: var(--muted); font-size: 14px; }
+  /* Hero: the drawing's title block. */
+  .hero { position: relative; border: 1.5px solid var(--ink); background: var(--sheet); border-radius: 2px; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+  .hero .field { padding: 40px 36px 36px; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, var(--grid) 220%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--grid) 220%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px; }
+  .hero h1 { font-size: clamp(48px, 7vw, 88px); line-height: 0.95; }
+  html[lang="ar"] .hero h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.2; }
+  .hero .purpose { font-size: 19px; color: var(--muted); max-width: 60ch; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stack span { font-size: 13px; padding: 3px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); }
+  .block { margin: 0; border-inline-start: 1.5px solid var(--ink); display: grid; grid-template-rows: auto; align-content: stretch; font-size: 14px; }
+  .block > div { display: grid; grid-template-columns: 96px 1fr; border-block-end: 1px solid var(--rule); }
+  .block > div:last-child { border-block-end: 0; }
+  .block dt, .block dd { margin: 0; padding: 10px 14px; }
+  .block dt { color: var(--faint); font-size: 12px; border-inline-end: 1px solid var(--rule); }
+  .block dd { font-weight: 600; word-break: break-word; }
+  .block .big { font-family: var(--display); font-size: 26px; line-height: 1; }
 
   /* Sections */
-  section { padding-block: 36px; scroll-margin-block-start: 64px; }
-  h2 { font-size: 26px; letter-spacing: -0.01em; margin: 0 0 6px; }
-  .section-lede { color: var(--muted); margin: 0 0 24px; max-width: 75ch; }
-  h3 { font-size: 17px; margin: 0 0 6px; }
+  section { padding-block: 56px 8px; }
+  .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-block-end: 6px; }
+  .head h2 { font-size: clamp(30px, 3.4vw, 40px); }
+  html[lang="ar"] .head h2 { font-size: clamp(26px, 3vw, 32px); }
+  .head .opt { font-size: 12px; color: var(--faint); }
+  .lede { color: var(--muted); max-width: 72ch; margin-block-end: 22px; }
+  h3 { font-size: 22px; }
+  html[lang="ar"] h3 { font-size: 18px; }
+  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .scroll { overflow-x: auto; }
+  .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .note { font-size: 14px; color: var(--muted); }
 
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px; box-shadow: var(--shadow);
-  }
-  .card p { margin: 0 0 10px; color: var(--muted); }
-  .card .path { display: block; margin-block-start: 8px; }
-  .card ul { margin: 8px 0 0; padding-inline-start: 18px; color: var(--muted); }
+  /* Summary */
+  .verdict { font-size: 21px; line-height: 1.5; max-width: 62ch; padding-inline-start: 18px; border-inline-start: 3px solid var(--blue); margin-block-end: 26px; }
+  html[lang="ar"] .verdict { font-size: 19px; }
+  .scores { padding: 6px 20px; }
+  .score { display: grid; grid-template-columns: 130px 150px 1fr; gap: 16px; align-items: center; padding-block: 12px; border-block-end: 1px dashed var(--rule); }
+  .score:last-child { border-block-end: 0; }
+  .score b { font-weight: 600; }
+  .gauge { --s: 0; height: 10px; border-radius: 2px; direction: ltr;
+    background: linear-gradient(90deg, var(--gauge, var(--blue)) calc(var(--s) * 20%), transparent 0),
+      repeating-linear-gradient(90deg, var(--wash) 0 calc(20% - 3px), transparent calc(20% - 3px) 20%); }
+  [dir="rtl"] .gauge { transform: scaleX(-1); }
+  .gauge[data-s="1"], .gauge[data-s="2"] { --gauge: var(--red); }
+  .gauge[data-s="3"] { --gauge: var(--amber); }
+  .gauge[data-s="4"], .gauge[data-s="5"] { --gauge: var(--green); }
+  .score span { color: var(--muted); font-size: 14px; }
+  .actions { counter-reset: act; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .actions li { counter-increment: act; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+  .actions li::before { content: counter(act); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    border: 1.5px solid var(--red); color: var(--red); font-weight: 700; font-size: 14px; }
 
-  /* Stats */
-  .stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-  .stat .num { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
-  .stat .label { color: var(--muted); font-size: 14px; }
+  /* Filter chips and legend */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 18px; }
+  .chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; padding: 4px 11px; border-radius: 999px;
+    border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); }
+  .chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--wash); }
+  .chip:focus-visible { outline: 2px solid var(--blue); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--faint)); flex: none; }
+  [data-repo="a"] { --c: var(--repo-a); } [data-repo="b"] { --c: var(--repo-b); } [data-repo="c"] { --c: var(--repo-c); } [data-repo="d"] { --c: var(--repo-d); }
 
-  /* Feature groups */
-  .group-title { font-size: 14px; font-weight: 600; color: var(--muted); margin: 24px 0 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 10px; }
-  .tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+  /* Feature register */
+  .area { font-size: 17px; margin: 26px 0 8px; color: var(--muted); }
+  html[lang="ar"] .area { font-size: 16px; }
+  .register { list-style: none; margin: 0; padding: 0; border-block-start: 1.5px solid var(--ink); }
+  .register li { display: grid; grid-template-columns: 4px minmax(0, 1.1fr) minmax(0, 1fr) 92px; gap: 16px; padding: 14px 0; border-block-end: 1px solid var(--rule); align-items: start; }
+  .register li::before { content: ""; align-self: stretch; background: var(--c, var(--rule)); border-radius: 2px; }
+  .register h4 { margin: 0 0 3px; font-size: 16px; }
+  .register p { color: var(--muted); font-size: 15px; }
+  .status { justify-self: end; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .status[data-status="live"] { color: var(--green); background: var(--green-wash); }
+  .status[data-status="beta"] { color: var(--blue); background: var(--blue-wash); }
+  .status[data-status="partial"] { color: var(--amber); background: var(--amber-wash); }
+  .status[data-status="dead"] { color: var(--red); background: var(--red-wash); }
 
-  /* Architecture diagram */
-  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); overflow-x: auto; }
-  .diagram svg { display: block; width: 100%; min-width: 680px; height: auto; color: var(--muted); }
-  .diagram .box { fill: var(--surface-2); stroke: var(--border); }
-  .diagram .box.primary { fill: var(--accent-soft); stroke: var(--accent); }
-  .diagram text { fill: var(--text); font: 14px var(--font); }
-  .diagram .small { fill: var(--muted); font-size: 12px; }
-  .diagram .line { stroke: var(--muted); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  /* Architecture */
+  .diagram { padding: 12px; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; direction: ltr; }
+  .diagram .lane { fill: var(--wash); opacity: 0.55; }
+  .diagram .lane-name { fill: var(--faint); font: 600 12px var(--text); }
+  html[lang="ar"] .diagram .lane-name { font-family: var(--arabic); }
+  .diagram .node rect { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+  .diagram .node.core rect { fill: var(--blue-wash); stroke: var(--blue); stroke-width: 1.8; }
+  .diagram .node text { fill: var(--ink); font: 600 14px var(--text); }
+  .diagram .node text.sub { fill: var(--muted); font-weight: 400; font-size: 12px; }
+  html[lang="ar"] .diagram .node text { font-family: var(--arabic); }
+  .diagram .node { cursor: pointer; outline: none; }
+  .diagram .node:focus-visible rect { stroke: var(--blue); stroke-width: 2.5; }
+  .diagram .edge { fill: none; stroke: var(--faint); stroke-width: 1.4; marker-end: url(#arrow); transition: opacity .15s, stroke .15s; }
+  .diagram .edge.async { stroke-dasharray: 5 4; }
+  .diagram svg[data-focus] .edge { opacity: 0.15; }
+  .diagram svg[data-focus] .node { opacity: 0.35; }
+  .diagram svg[data-focus] .edge.on { opacity: 1; stroke: var(--blue); stroke-width: 2; }
+  .diagram svg[data-focus] .node.on { opacity: 1; }
+  .diagram marker path { fill: var(--faint); }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); padding: 4px 8px 0; }
+  .legend i { display: inline-block; width: 26px; border-block-start: 1.6px solid var(--faint); vertical-align: middle; margin-inline-end: 6px; }
+  .legend i.async { border-block-start-style: dashed; }
 
   /* Data model */
-  .entity h3 { font-family: var(--mono); font-size: 15px; }
-  .entity ul { list-style: none; padding: 0; margin: 8px 0 0; }
-  .entity li { padding-block: 4px; border-block-start: 1px dashed var(--border); font-size: 14px; color: var(--muted); }
-  .entity li:first-child { border-block-start: 0; }
+  .entities { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .entity { padding: 0; overflow: hidden; }
+  .entity h3 { font: 600 14px var(--mono); padding: 10px 14px; background: var(--wash); border-block-end: 1px solid var(--rule); direction: ltr; text-align: start; }
+  .entity ul { list-style: none; margin: 0; padding: 6px 14px 10px; font-size: 14px; color: var(--muted); }
+  .entity li { padding-block: 4px; border-block-end: 1px dashed var(--rule); }
+  .entity li:last-child { border-block-end: 0; }
+  .entity .k { color: var(--ink); font-weight: 600; }
 
-  /* Journeys and pipeline */
-  ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 12px 0 0; }
-  ol.steps li { counter-increment: step; position: relative; padding-inline-start: 40px; padding-block: 6px; color: var(--muted); }
-  ol.steps li::before {
-    content: counter(step); position: absolute; inset-inline-start: 0; top: 6px;
-    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700;
-  }
-  .pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .pipeline .stage { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
-  .pipeline .arrow { color: var(--muted); }
-  [dir="rtl"] .pipeline .arrow { transform: scaleX(-1); }
+  /* Journeys as sequence diagrams */
+  .journey { padding: 18px 18px 8px; margin-block-end: 16px; }
+  .journey h3 { margin-block-end: 14px; }
+  .seq { position: relative; display: grid; grid-template-columns: repeat(var(--lanes), minmax(110px, 1fr)); row-gap: 2px; min-width: calc(var(--lanes) * 120px); }
+  .seq .who { text-align: center; font-size: 13px; font-weight: 600; padding: 6px 4px; border: 1px solid var(--ink); border-radius: 4px; background: var(--sheet); margin-inline: 8px; position: relative; z-index: 1; }
+  .seq .life { position: absolute; top: 34px; bottom: 0; width: 0; border-inline-start: 1px dashed var(--rule);
+    inset-inline-start: calc((var(--i) - 0.5) / var(--lanes) * 100%); }
+  .seq .msg { grid-column: var(--at) / span var(--span); margin-inline: calc(100% / var(--span) / 2); position: relative; padding: 10px 6px 8px;
+    font-size: 13px; text-align: center; color: var(--ink); }
+  .seq .msg::after { content: ""; position: absolute; inset-inline: 0; bottom: 3px; border-block-end: 1.5px solid var(--ink); }
+  .seq .msg::before { content: ""; position: absolute; bottom: -1px; inset-inline-end: -1px; border: 5px solid transparent; border-inline-start-color: var(--ink); border-inline-end: 0; }
+  .seq .msg.back { color: var(--muted); }
+  .seq .msg.back::after { border-block-end-style: dashed; border-color: var(--faint); }
+  .seq .msg.back::before { inset-inline-end: auto; inset-inline-start: -1px; border-inline-start: 0; border-inline-end: 5px solid var(--faint); }
+  .seq .msg.self { margin-inline: 12px; padding: 6px 10px; background: var(--wash); border-radius: 4px; color: var(--muted); }
+  .seq .msg.self::after, .seq .msg.self::before { display: none; }
+  .seq .gap { grid-column: 1 / -1; height: 10px; }
 
-  /* Risks */
-  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-  th, td { text-align: start; padding: 12px 14px; border-block-end: 1px solid var(--border); vertical-align: top; font-size: 14px; }
-  th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: start; padding: 9px 12px; border-block-end: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; background: var(--wash); position: sticky; top: 0; }
   tr:last-child td { border-block-end: 0; }
-  .sev { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
-  .sev.high { color: var(--risk); background: color-mix(in srgb, var(--risk) 12%, transparent); }
-  .sev.medium { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
-  .sev.low { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
-  .table-wrap { overflow-x: auto; }
+  .method { font: 700 11px var(--mono); padding: 2px 6px; border-radius: 4px; background: var(--wash); color: var(--muted); }
+  .method.get { color: var(--green); background: var(--green-wash); }
+  .method.post { color: var(--blue); background: var(--blue-wash); }
+  .method.put, .method.patch { color: var(--amber); background: var(--amber-wash); }
+  .method.delete { color: var(--red); background: var(--red-wash); }
+  details.group { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); margin-block-end: 10px; }
+  details.group > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  details.group > summary .count { color: var(--faint); font-weight: 400; font-size: 13px; }
+  details.group[open] > summary { border-block-end: 1px solid var(--rule); }
+  .matrix td, .matrix th { text-align: center; white-space: nowrap; }
+  .matrix td:first-child, .matrix th:first-child { text-align: start; position: sticky; inset-inline-start: 0; background: var(--sheet); z-index: 1; }
+  .matrix th:first-child { background: var(--wash); }
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: var(--rule); }
+
+  /* Delivery */
+  .pipeline { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 0; counter-reset: stage; }
+  .pipeline li { counter-increment: stage; position: relative; padding: 10px 26px 10px 16px; background: var(--sheet); border: 1px solid var(--rule); font-size: 14px;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); margin-inline-end: -6px; }
+  .pipeline li:first-child { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+  [dir="rtl"] .pipeline li { clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 12px 100%, 0 50%); padding: 10px 16px 10px 26px; }
+  [dir="rtl"] .pipeline li:first-child { clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
+  .pipeline small { display: block; color: var(--faint); font-size: 12px; }
+  .clock { padding: 16px 18px; }
+  .clock .row { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: center; padding-block: 7px; border-block-end: 1px dashed var(--rule); font-size: 14px; }
+  .clock .row:last-child { border-block-end: 0; }
+  .track { position: relative; height: 18px; direction: ltr; background: repeating-linear-gradient(90deg, var(--wash) 0 1px, transparent 1px calc(100% / 24)); }
+  .track .at { position: absolute; top: 2px; width: 4px; height: 14px; border-radius: 2px; background: var(--blue); left: calc(var(--h) / 24 * 100% - 2px); }
+  .track .span { position: absolute; top: 5px; height: 8px; border-radius: 4px; background: var(--blue); opacity: 0.55;
+    left: calc(var(--from) / 24 * 100%); width: calc((var(--to) - var(--from)) / 24 * 100%); }
+  .track.off .at, .track.off .span { background: var(--faint); }
+  .axis { display: grid; grid-template-columns: 190px 1fr; gap: 14px; font: 11px var(--mono); color: var(--faint); }
+  .axis div { display: flex; justify-content: space-between; direction: ltr; }
+  .bars { display: grid; gap: 8px; padding: 16px 18px; }
+  .bars .row { display: grid; grid-template-columns: 170px 1fr 64px; gap: 12px; align-items: center; font-size: 14px; }
+  .bars .bar { height: 10px; border-radius: 2px; background: var(--wash); position: relative; overflow: hidden; }
+  .bars .bar::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--v) / var(--max) * 100%); background: var(--bar, var(--blue)); }
+  .bars .bar.low { --bar: var(--red); }
+  .bars .n { text-align: end; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  /* Risks: redlines */
+  .tally { display: flex; height: 12px; border-radius: 2px; overflow: hidden; margin-block-end: 10px; }
+  .tally span { flex: var(--n); }
+  .tally .high { background: var(--red); } .tally .medium { background: var(--amber); } .tally .low { background: var(--green); }
+  .risk { border: 1px solid var(--rule); border-inline-start: 4px solid var(--sev); border-radius: var(--radius); background: var(--sheet); margin-block-end: 8px; }
+  .risk[data-sev="high"] { --sev: var(--red); --sev-wash: var(--red-wash); }
+  .risk[data-sev="medium"] { --sev: var(--amber); --sev-wash: var(--amber-wash); }
+  .risk[data-sev="low"] { --sev: var(--green); --sev-wash: var(--green-wash); }
+  .risk > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 12px 16px; }
+  .risk > summary::-webkit-details-marker { display: none; }
+  .sev { font-size: 12px; font-weight: 700; color: var(--sev); background: var(--sev-wash); padding: 2px 8px; border-radius: 4px; text-align: center; }
+  .risk .what { font-weight: 600; }
+  .risk .checked { font-size: 12px; color: var(--green); white-space: nowrap; }
+  .risk .body { padding: 0 16px 16px; display: grid; gap: 10px; }
+  .risk .fix { padding: 10px 12px; border-radius: 4px; background: var(--wash); font-size: 15px; }
+  pre.evidence { margin: 0; padding: 10px 12px; border-radius: 4px; background: var(--paper); border: 1px dashed var(--sev); overflow-x: auto; font-size: 13px; line-height: 1.6; text-align: left; }
+
+  /* Runbook and glossary */
+  .cmd { position: relative; margin-block: 6px 14px; }
+  .cmd pre { margin: 0; padding: 12px 14px; padding-inline-end: 70px; border-radius: var(--radius); background: var(--ink); color: var(--paper); overflow-x: auto; font-size: 13.5px; text-align: left; }
+  .cmd code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .cmd button { all: unset; cursor: pointer; position: absolute; top: 8px; inset-inline-end: 8px; font-size: 12px; padding: 3px 9px; border-radius: 4px; color: var(--paper); border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent); }
+  .cmd button:focus-visible { outline: 2px solid var(--blue); }
+  .glossary { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 28px; }
+  .glossary > div { padding-block: 12px; border-block-end: 1px solid var(--rule); }
+  .glossary dt { font-weight: 700; }
+  .glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 
   /* Milestones */
-  .milestone .phase { color: var(--accent); font-weight: 700; font-size: 13px; }
-  .done { margin-block-start: 10px; font-size: 13px; color: var(--ok); }
+  .phases { list-style: none; margin: 0; padding: 0; counter-reset: ph; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .phases > li { counter-increment: ph; padding: 16px 18px; border-block-start: 3px solid var(--ink); background: var(--sheet); border-radius: 0 0 var(--radius) var(--radius); }
+  .phases > li::before { content: counter(ph); font-family: var(--display); font-size: 34px; line-height: 1; color: var(--blue); display: block; margin-block-end: 6px; }
+  .phases ul { margin: 8px 0 10px; padding-inline-start: 18px; color: var(--muted); font-size: 15px; }
+  .phases .done { font-size: 14px; color: var(--green); }
 
-  footer { padding-block: 40px 64px; color: var(--muted); font-size: 13px; }
+  footer { padding: 30px 0 60px; color: var(--faint); font-size: 13px; border-block-start: 1px solid var(--rule); margin-block-start: 56px; }
 
+  /* Search, filters and compact mode */
+  .is-hidden { display: none !important; }
+  mark { background: color-mix(in srgb, var(--amber) 35%, transparent); color: inherit; border-radius: 2px; }
+  html.compact .more { display: none !important; }
+  html.compact section { padding-block: 32px 4px; }
+  html.compact .register li { padding: 8px 0; }
+
+  @media (max-width: 980px) {
+    .frame { grid-template-columns: 1fr; gap: 0; }
+    .index { position: sticky; top: 55px; z-index: 10; max-height: none; padding: 8px 0; background: var(--paper); border-block-end: 1px solid var(--rule); margin-inline: -24px; padding-inline: 24px; }
+    .index ol { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .index a { white-space: nowrap; grid-template-columns: auto 1fr; }
+    .hero { grid-template-columns: 1fr; }
+    .block { border-inline-start: 0; border-block-start: 1.5px solid var(--ink); grid-template-columns: 1fr 1fr; display: grid; }
+    .block > div:nth-last-child(2) { border-block-end: 0; }
+    .register li { grid-template-columns: 4px 1fr auto; }
+    .register li .where { grid-column: 2 / -1; grid-row: 2; }
+    .register li .status { grid-column: 3; grid-row: 1; }
+    .register li::before { grid-row: 1 / span 2; }
+    .score { grid-template-columns: 1fr 120px; }
+    .score span { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .bar { flex-wrap: wrap; padding: 8px 14px; }
+    .bar .title { flex-basis: 100%; }
+    .search { flex: 1; } .search input { width: 100%; } .search kbd { display: none; }
+    .frame { padding: 0 14px; }
+    .index { margin-inline: -14px; padding-inline: 14px; top: 92px; }
+    .hero .field { padding: 26px 20px; min-height: 0; }
+    .block { grid-template-columns: 1fr; }
+    .block > div:nth-last-child(2) { border-block-end: 1px solid var(--rule); }
+    .risk > summary { grid-template-columns: 70px 1fr; }
+    .risk .where-s { grid-column: 1 / -1; }
+    .clock .row, .axis { grid-template-columns: 110px 1fr; }
+    .bars .row { grid-template-columns: 110px 1fr 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .diagram .edge { transition: none; } }
   @media print {
-    nav.toc { display: none; }
+    .bar, .index, .chips, .cmd button { display: none !important; }
+    .frame { display: block; padding: 0; }
     body { background: #fff; }
-    .card, table, .diagram { box-shadow: none; break-inside: avoid; }
+    .is-hidden { display: revert !important; }
+    section { break-inside: auto; padding-block: 20px 0; }
+    .risk, .journey, .panel { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 
-<nav class="toc" aria-label="Sections">
-  <div class="wrap">
-    <ul>
-      <li><a href="#glance">At a glance</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#architecture">Architecture</a></li>
-      <li><a href="#data">Data</a></li>
-      <li><a href="#journeys">Journeys</a></li>
-      <li><a href="#security">Security</a></li>
-      <li><a href="#delivery">Delivery</a></li>
-      <li><a href="#risks">Risks</a></li>
-      <li><a href="#milestones">Milestones</a></li>
-    </ul>
+<header class="bar" role="banner">
+  <span class="title">[Project name]</span>
+  <label class="search needs-js">
+    <span class="sr"><span lang="en">Search this page</span><span lang="ar">ابحث في الصفحة</span></span>
+    <input type="search" id="q" data-ph-en="Search features, paths, endpoints…" data-ph-ar="ابحث في الميزات والمسارات والـ endpoints…" autocomplete="off">
+    <kbd>/</kbd>
+  </label>
+  <span class="hits needs-js" id="hits" aria-live="polite"></span>
+  <div class="seg lang-switch needs-js" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button><button type="button" data-lang="ar">عربي</button>
   </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap">
-    <div class="eyebrow">[Project storyboard | Plan storyboard]</div>
-    <h1>[Project name]</h1>
-    <p class="lede">[One sentence: what it does, and for whom.]</p>
-    <div class="badges">
-      <span class="badge">[Backend framework]</span>
-      <span class="badge">[Frontend or mobile framework]</span>
-      <span class="badge">[Database]</span>
-      <span class="badge">[Hosting]</span>
-    </div>
-    <div class="meta">[Date] · [Repos covered] · Prepared from the code at [commit or branch]</div>
+  <div class="seg needs-js" role="group" aria-label="Theme">
+    <button type="button" data-theme="auto"><span lang="en">Auto</span><span lang="ar">تلقائي</span></button><button type="button" data-theme="light"><span lang="en">Light</span><span lang="ar">فاتح</span></button><button type="button" data-theme="dark"><span lang="en">Dark</span><span lang="ar">غامق</span></button>
   </div>
+  <button type="button" class="tool needs-js" id="compact" aria-pressed="false"><span lang="en">Compact</span><span lang="ar">مختصر</span></button>
+  <button type="button" class="tool needs-js" id="print"><span lang="en">Print</span><span lang="ar">طباعة</span></button>
+  <span class="progress" aria-hidden="true"></span>
 </header>
 
-<main class="wrap">
+<div class="frame">
+  <nav class="index" aria-label="Sections">
+    <ol>
+      <li><a href="#summary"><span lang="en">Summary</span><span lang="ar">الملخص</span></a></li>
+      <li><a href="#features"><span lang="en">Features</span><span lang="ar">المميزات</span></a></li>
+      <li><a href="#architecture"><span lang="en">Architecture</span><span lang="ar">المعمارية</span></a></li>
+      <li><a href="#data"><span lang="en">Data model</span><span lang="ar">نموذج البيانات</span></a></li>
+      <li><a href="#journeys"><span lang="en">Journeys</span><span lang="ar">رحلات المستخدم</span></a></li>
+      <li><a href="#security"><span lang="en">Security</span><span lang="ar">الأمان</span></a></li>
+      <li><a href="#api"><span lang="en">API</span><span lang="ar">الـ API</span></a></li>
+      <li><a href="#delivery"><span lang="en">Delivery</span><span lang="ar">النشر والتشغيل</span></a></li>
+      <li><a href="#config"><span lang="en">Configuration</span><span lang="ar">الإعدادات</span></a></li>
+      <li><a href="#quality"><span lang="en">Code health</span><span lang="ar">صحة الكود</span></a></li>
+      <li><a href="#risks"><span lang="en">Risks</span><span lang="ar">المخاطر</span></a></li>
+      <li><a href="#runbook"><span lang="en">Runbook</span><span lang="ar">دليل التشغيل</span></a></li>
+      <li><a href="#glossary"><span lang="en">Glossary</span><span lang="ar">المصطلحات</span></a></li>
+      <li><a href="#next"><span lang="en">Next steps</span><span lang="ar">الخطوات التالية</span></a></li>
+    </ol>
+  </nav>
 
-  <section id="glance">
-    <h2>At a glance</h2>
-    <p class="section-lede">[Two lines on the project's shape and current state.]</p>
-    <div class="grid stats">
-      <div class="card stat"><div class="num">[3]</div><div class="label">Repositories</div></div>
-      <div class="card stat"><div class="num">[24]</div><div class="label">Features</div></div>
-      <div class="card stat"><div class="num">[86]</div><div class="label">API endpoints</div></div>
-      <div class="card stat"><div class="num">[840]</div><div class="label">Tests</div></div>
-      <div class="card stat"><div class="num">[2]</div><div class="label">Environments</div></div>
+<main>
+
+  <!-- Title block: the facts of this drawing. -->
+  <div class="hero">
+    <div class="field">
+      <h1>[Project name]</h1>
+      <p class="purpose">[One sentence: what it does, and for whom.]</p>
+      <div class="stack"><span>[Backend framework]</span><span>[Frontend or mobile framework]</span><span>[Database]</span><span>[Hosting]</span></div>
+    </div>
+    <dl class="block">
+      <div><dt><span lang="en">Kind</span><span lang="ar">النوع</span></dt><dd><span lang="en">[Project storyboard | Plan storyboard]</span><span lang="ar">[ستوري بورد مشروع | ستوري بورد خطة]</span></dd></div>
+      <div><dt><span lang="en">Repos</span><span lang="ar">المستودعات</span></dt><dd class="big">[3]</dd></div>
+      <div><dt><span lang="en">Revision</span><span lang="ar">المراجعة</span></dt><dd><span class="path">[branch@commit]</span></dd></div>
+      <div><dt><span lang="en">Date</span><span lang="ar">التاريخ</span></dt><dd>[YYYY-MM-DD]</dd></div>
+      <div><dt><span lang="en">Size</span><span lang="ar">الحجم</span></dt><dd>[N features · N endpoints · N tests]</dd></div>
+      <div><dt><span lang="en">Drawn by</span><span lang="ar">أعدّه</span></dt><dd>ironclad</dd></div>
+    </dl>
+  </div>
+
+  <section id="summary">
+    <div class="head"><h2><span lang="en">Summary</span><span lang="ar">الملخص</span></h2></div>
+    <p class="verdict">[Two sentences: the state of the project and the single most important thing to do next.]</p>
+    <div class="cols">
+      <div class="panel scores" aria-label="Scores">
+        <!-- Score 1–5 from evidence only (rubric in references/storyboard.md): set data-s, --s and aria-label to the same number. -->
+        <div class="score"><b><span lang="en">Security</span><span lang="ar">الأمان</span></b><div class="gauge" data-s="3" style="--s:3" role="img" aria-label="3/5"></div><span>[Why, in a few words]</span></div>
+        <div class="score"><b><span lang="en">Tests</span><span lang="ar">الاختبارات</span></b><div class="gauge" data-s="4" style="--s:4" role="img" aria-label="4/5"></div><span>[Why]</span></div>
+        <div class="score"><b><span lang="en">Delivery</span><span lang="ar">النشر</span></b><div class="gauge" data-s="4" style="--s:4" role="img" aria-label="4/5"></div><span>[Why]</span></div>
+        <div class="score"><b><span lang="en">Data safety</span><span lang="ar">أمان البيانات</span></b><div class="gauge" data-s="3" style="--s:3" role="img" aria-label="3/5"></div><span>[Why]</span></div>
+        <div class="score"><b><span lang="en">Docs</span><span lang="ar">التوثيق</span></b><div class="gauge" data-s="2" style="--s:2" role="img" aria-label="2/5"></div><span>[Why]</span></div>
+      </div>
+      <div>
+        <h3 style="margin-block-end:12px"><span lang="en">Do first</span><span lang="ar">ابدأ بدول</span></h3>
+        <ol class="actions">
+          <li>[The most urgent fix, and where.]</li>
+          <li>[The second.]</li>
+          <li>[The third.]</li>
+        </ol>
+      </div>
     </div>
   </section>
 
   <section id="features">
-    <h2>Features</h2>
-    <p class="section-lede">What each part does, where it lives, and what it touches.</p>
-
-    <div class="group-title">[Area, e.g. Accounts]</div>
-    <div class="grid">
-      <article class="card">
-        <h3>[Feature name]</h3>
-        <p>[What it does for the user, in one or two sentences.]</p>
-        <span class="path">[backend/app/views.py · web/src/app/route/page.tsx]</span>
-        <div class="tags"><span class="tag">[API]</span><span class="tag">[Table]</span><span class="tag">[Job]</span></div>
-      </article>
-      <article class="card">
-        <h3>[Feature name]</h3>
-        <p>[What it does for the user.]</p>
-        <span class="path">[path/to/code]</span>
-        <div class="tags"><span class="tag">[Depends on]</span></div>
-      </article>
+    <div class="head"><h2><span lang="en">Features</span><span lang="ar">المميزات</span></h2></div>
+    <p class="lede more">[What each part does, where it lives, and how finished it is.]</p>
+    <div class="chips needs-js" data-filter="repo" aria-label="Repository">
+      <!-- One chip per repo; data-repo a–d picks its colour. -->
+      <button type="button" class="chip" data-value="a" data-repo="a" aria-pressed="false"><span class="dot"></span>[repo-one]</button>
+      <button type="button" class="chip" data-value="b" data-repo="b" aria-pressed="false"><span class="dot"></span>[repo-two]</button>
+    </div>
+    <div class="chips needs-js" data-filter="status" aria-label="Status">
+      <button type="button" class="chip" data-value="live" aria-pressed="false"><span lang="en">Live</span><span lang="ar">شغالة</span></button>
+      <button type="button" class="chip" data-value="beta" aria-pressed="false"><span lang="en">Beta</span><span lang="ar">تجريبية</span></button>
+      <button type="button" class="chip" data-value="partial" aria-pressed="false"><span lang="en">Partial</span><span lang="ar">ناقصة</span></button>
+      <button type="button" class="chip" data-value="dead" aria-pressed="false"><span lang="en">Unused</span><span lang="ar">غير مستخدمة</span></button>
     </div>
 
-    <div class="group-title">[Another area]</div>
-    <div class="grid">
-      <article class="card">
-        <h3>[Feature name]</h3>
-        <p>[What it does for the user.]</p>
-        <span class="path">[path/to/code]</span>
-      </article>
-    </div>
+    <h3 class="area">[Area, e.g. Accounts]</h3>
+    <ul class="register">
+      <li data-item data-repo="a" data-status="live">
+        <div><h4>[Feature name]</h4><p class="more">[What it does for the user, in one or two sentences.]</p></div>
+        <div class="where"><span class="path">[backend/app/views.py · web/src/app/route/page.tsx]</span></div>
+        <span class="status" data-status="live"><span lang="en">Live</span><span lang="ar">شغالة</span></span>
+      </li>
+      <li data-item data-repo="b" data-status="partial">
+        <div><h4>[Feature name]</h4><p class="more">[What it does, and what is missing.]</p></div>
+        <div class="where"><span class="path">[path/to/code]</span></div>
+        <span class="status" data-status="partial"><span lang="en">Partial</span><span lang="ar">ناقصة</span></span>
+      </li>
+    </ul>
   </section>
 
   <section id="architecture">
-    <h2>Architecture</h2>
-    <p class="section-lede">[How requests flow, and where data is kept.]</p>
-    <div class="diagram">
-      <svg viewBox="0 0 900 300" role="img" aria-labelledby="arch-title">
-        <title id="arch-title">[Clients call the API through a reverse proxy; the API uses the database, storage and scheduled jobs]</title>
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.6"/>
-          </marker>
-        </defs>
-        <rect class="box" x="20" y="40" width="160" height="64" rx="12"/>
-        <text x="100" y="70" text-anchor="middle">[Web app]</text>
-        <text class="small" x="100" y="90" text-anchor="middle">[framework]</text>
+    <div class="head"><h2><span lang="en">Architecture</span><span lang="ar">المعمارية</span></h2></div>
+    <p class="lede more">[How requests flow, and where data is kept.] <span class="needs-js"><span lang="en">Point at a box to trace its connections.</span><span lang="ar">قف على أي صندوق عشان تشوف اتصالاته.</span></span></p>
+    <div class="panel diagram scroll">
+      <!-- Lanes left to right: clients, edge, application, data, external.
+           Each node: <g class="node" data-id="..." tabindex="0">. Each edge: data-from / data-to. -->
+      <svg viewBox="0 0 1000 380" role="img" aria-labelledby="arch-t">
+        <title id="arch-t">[One sentence describing the diagram]</title>
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="lane" x="0" y="0" width="180" height="380"/><rect class="lane" x="200" y="0" width="180" height="380"/><rect class="lane" x="400" y="0" width="200" height="380"/><rect class="lane" x="620" y="0" width="180" height="380"/><rect class="lane" x="820" y="0" width="180" height="380"/>
+        <text class="lane-name" x="16" y="24" lang="en">Clients</text><text class="lane-name" x="16" y="24" lang="ar">العملاء</text>
+        <text class="lane-name" x="216" y="24" lang="en">Edge</text><text class="lane-name" x="216" y="24" lang="ar">الحافة</text>
+        <text class="lane-name" x="416" y="24" lang="en">Application</text><text class="lane-name" x="416" y="24" lang="ar">التطبيق</text>
+        <text class="lane-name" x="636" y="24" lang="en">Data</text><text class="lane-name" x="636" y="24" lang="ar">البيانات</text>
+        <text class="lane-name" x="836" y="24" lang="en">External</text><text class="lane-name" x="836" y="24" lang="ar">خدمات خارجية</text>
 
-        <rect class="box" x="20" y="180" width="160" height="64" rx="12"/>
-        <text x="100" y="210" text-anchor="middle">[Mobile app]</text>
-        <text class="small" x="100" y="230" text-anchor="middle">[framework]</text>
+        <g class="node" data-id="web" tabindex="0"><rect x="15" y="70" width="150" height="60" rx="6"/><text x="90" y="97" text-anchor="middle">[Web app]</text><text class="sub" x="90" y="116" text-anchor="middle">[framework]</text></g>
+        <g class="node" data-id="mobile" tabindex="0"><rect x="15" y="230" width="150" height="60" rx="6"/><text x="90" y="257" text-anchor="middle">[Mobile app]</text><text class="sub" x="90" y="276" text-anchor="middle">[framework]</text></g>
+        <g class="node" data-id="proxy" tabindex="0"><rect x="215" y="150" width="150" height="60" rx="6"/><text x="290" y="177" text-anchor="middle">[Reverse proxy]</text><text class="sub" x="290" y="196" text-anchor="middle">[TLS, headers]</text></g>
+        <g class="node core" data-id="api" tabindex="0"><rect x="415" y="110" width="170" height="64" rx="6"/><text x="500" y="139" text-anchor="middle">[API]</text><text class="sub" x="500" y="158" text-anchor="middle">[framework]</text></g>
+        <g class="node" data-id="jobs" tabindex="0"><rect x="415" y="250" width="170" height="60" rx="6"/><text x="500" y="277" text-anchor="middle">[Scheduled jobs]</text><text class="sub" x="500" y="296" text-anchor="middle">[how many, how often]</text></g>
+        <g class="node" data-id="db" tabindex="0"><rect x="635" y="70" width="150" height="56" rx="6"/><text x="710" y="103" text-anchor="middle">[Database]</text></g>
+        <g class="node" data-id="files" tabindex="0"><rect x="635" y="190" width="150" height="56" rx="6"/><text x="710" y="223" text-anchor="middle">[Object storage]</text></g>
+        <g class="node" data-id="ext" tabindex="0"><rect x="835" y="150" width="150" height="56" rx="6"/><text x="910" y="183" text-anchor="middle">[External API]</text></g>
 
-        <rect class="box" x="260" y="110" width="150" height="64" rx="12"/>
-        <text x="335" y="140" text-anchor="middle">[Reverse proxy]</text>
-        <text class="small" x="335" y="160" text-anchor="middle">[TLS, headers]</text>
-
-        <rect class="box primary" x="490" y="110" width="160" height="64" rx="12"/>
-        <text x="570" y="140" text-anchor="middle">[API]</text>
-        <text class="small" x="570" y="160" text-anchor="middle">[framework]</text>
-
-        <rect class="box" x="730" y="20" width="150" height="56" rx="12"/>
-        <text x="805" y="53" text-anchor="middle">[Database]</text>
-        <rect class="box" x="730" y="114" width="150" height="56" rx="12"/>
-        <text x="805" y="147" text-anchor="middle">[Object storage]</text>
-        <rect class="box" x="730" y="208" width="150" height="56" rx="12"/>
-        <text x="805" y="241" text-anchor="middle">[External API]</text>
-
-        <path class="line" d="M180 72 C220 72 220 130 258 135"/>
-        <path class="line" d="M180 212 C220 212 220 155 258 150"/>
-        <path class="line" d="M410 142 L488 142"/>
-        <path class="line" d="M650 130 C690 120 690 50 728 48"/>
-        <path class="line" d="M650 142 L728 142"/>
-        <path class="line" d="M650 155 C690 165 690 236 728 236"/>
+        <path class="edge" data-from="web" data-to="proxy" d="M165 100 C190 100 190 170 213 172"/>
+        <path class="edge" data-from="mobile" data-to="proxy" d="M165 260 C190 260 190 190 213 188"/>
+        <path class="edge" data-from="proxy" data-to="api" d="M365 180 C390 180 390 145 413 143"/>
+        <path class="edge" data-from="api" data-to="db" d="M585 130 C610 120 610 100 633 98"/>
+        <path class="edge" data-from="api" data-to="files" d="M585 155 C610 165 610 215 633 217"/>
+        <path class="edge" data-from="api" data-to="ext" d="M585 145 C700 145 760 175 833 177"/>
+        <path class="edge async" data-from="jobs" data-to="db" d="M585 270 C620 250 620 120 633 110"/>
+        <path class="edge async" data-from="jobs" data-to="ext" d="M585 285 C700 300 780 200 833 192"/>
       </svg>
-    </div>
-    <div class="grid" style="margin-block-start:16px">
-      <div class="card"><h3>[Scheduled jobs]</h3><p>[What runs on a timer, and how often.]</p></div>
-      <div class="card"><h3>[Third parties]</h3><p>[Auth providers, payments, data feeds, email.]</p></div>
+      <div class="legend"><span><i></i><span lang="en">request</span><span lang="ar">طلب</span></span><span><i class="async"></i><span lang="en">scheduled or async</span><span lang="ar">مجدول أو غير متزامن</span></span></div>
     </div>
   </section>
 
   <section id="data">
-    <h2>Data model</h2>
-    <p class="section-lede">[The main entities and how they relate.]</p>
-    <div class="grid">
-      <div class="card entity">
-        <h3>[entity]</h3>
-        <ul><li>[field] · [type]</li><li>[relation] → [other entity]</li><li>[unique on (a, b)]</li></ul>
+    <div class="head"><h2><span lang="en">Data model</span><span lang="ar">نموذج البيانات</span></h2></div>
+    <p class="lede more">[How many tables or collections, and the groups that matter.]</p>
+    <div class="entities">
+      <div class="panel entity" data-item>
+        <h3>[GroupOrTable]</h3>
+        <ul><li><span class="k">[Table]</span> · [key field]</li><li>[Table] ← [parent] · [relation]</li><li>unique ([a], [b])</li></ul>
       </div>
-      <div class="card entity">
-        <h3>[entity]</h3>
-        <ul><li>[field] · [type]</li><li>[relation] → [other entity]</li></ul>
-      </div>
-      <div class="card entity">
-        <h3>[entity]</h3>
-        <ul><li>[field] · [type]</li></ul>
+      <div class="panel entity" data-item>
+        <h3>[GroupOrTable]</h3>
+        <ul><li><span class="k">[Table]</span> · [key field]</li><li>[Table] → [other]</li></ul>
       </div>
     </div>
   </section>
 
   <section id="journeys">
-    <h2>User journeys</h2>
-    <p class="section-lede">[The paths that matter most, step by step.]</p>
-    <div class="grid">
-      <div class="card">
-        <h3>[Sign up and sign in]</h3>
-        <ol class="steps"><li>[Step]</li><li>[Step]</li><li>[Step]</li></ol>
-      </div>
-      <div class="card">
-        <h3>[Main task]</h3>
-        <ol class="steps"><li>[Step]</li><li>[Step]</li><li>[Step]</li></ol>
+    <div class="head"><h2><span lang="en">User journeys</span><span lang="ar">رحلات المستخدم</span></h2></div>
+    <p class="lede more">[The paths that matter most, as messages between the parts.]</p>
+    <!-- Lanes are numbered from 1. A message from lane 1 to lane 3: --at:1; --span:3.
+         A reply from lane 3 back to lane 1: class "back", --at:1; --span:3.
+         A step inside one lane: class "self", --at:n; --span:1. -->
+    <div class="panel journey scroll" data-item>
+      <h3>[Sign in]</h3>
+      <div class="seq" style="--lanes:4">
+        <div class="who">[User]</div><div class="who">[Web app]</div><div class="who">[API]</div><div class="who">[Database]</div>
+        <div class="life" style="--i:1"></div><div class="life" style="--i:2"></div><div class="life" style="--i:3"></div><div class="life" style="--i:4"></div>
+        <div class="msg" style="--at:1;--span:2">[enters email and password]</div>
+        <div class="msg" style="--at:2;--span:2">[POST /auth/login]</div>
+        <div class="msg" style="--at:3;--span:2">[check password hash]</div>
+        <div class="msg back" style="--at:2;--span:2">[200 · access token, refresh cookie]</div>
+        <div class="msg self" style="--at:2;--span:1">[keeps the token in memory]</div>
       </div>
     </div>
   </section>
 
   <section id="security">
-    <h2>Security model</h2>
-    <p class="section-lede">How users are identified, how access is decided, and how sensitive data is kept.</p>
-    <div class="grid">
-      <div class="card"><h3>Authentication</h3><p>[Token types, where each is stored, refresh and revocation.]</p></div>
-      <div class="card"><h3>Authorization</h3><p>[Permission catalogue, object scoping, tenant isolation.]</p></div>
-      <div class="card"><h3>Secrets</h3><p>[Where config lives. Name variables, never values.]</p></div>
-      <div class="card"><h3>Uploads and files</h3><p>[Allowed types, private storage, signed links.]</p></div>
+    <div class="head"><h2><span lang="en">Security model</span><span lang="ar">نموذج الأمان</span></h2></div>
+    <div class="cols" style="margin-block-end:22px">
+      <div><h3 style="margin-block-end:6px"><span lang="en">Identity</span><span lang="ar">الهوية</span></h3><p class="note">[Token types, lifetimes, where each is stored, refresh and revocation.]</p></div>
+      <div><h3 style="margin-block-end:6px"><span lang="en">Access</span><span lang="ar">الصلاحيات</span></h3><p class="note">[How a request is authorized, and where that is enforced.]</p></div>
+      <div><h3 style="margin-block-end:6px"><span lang="en">Limits</span><span lang="ar">حدود المحاولات</span></h3><p class="note">[Rate limits on sign-in and other abuse-prone endpoints.]</p></div>
+      <div><h3 style="margin-block-end:6px"><span lang="en">Files and secrets</span><span lang="ar">الملفات والأسرار</span></h3><p class="note">[Upload checks, private storage, where config comes from.]</p></div>
     </div>
-  </section>
-
-  <section id="delivery">
-    <h2>Delivery</h2>
-    <p class="section-lede">[How a commit reaches production, and how data is protected.]</p>
-    <div class="pipeline" aria-label="Pipeline">
-      <span class="stage">[Push to branch]</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="stage">[Lint · types · tests]</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="stage">[Build image]</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="stage">[Migrate]</span><span class="arrow" aria-hidden="true">→</span>
-      <span class="stage">[Health check · rollback]</span>
-    </div>
-    <div class="grid" style="margin-block-start:16px">
-      <div class="card"><h3>Environments</h3><p>[Local, staging, production, and which branch deploys where.]</p></div>
-      <div class="card"><h3>Backups</h3><p>[Schedule, retention, off-server copy, last restore test.]</p></div>
-    </div>
-  </section>
-
-  <section id="risks">
-    <h2>Risks and gaps</h2>
-    <p class="section-lede">[What could hurt the project, worst first. For a plan storyboard: open questions.]</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Severity</th><th>Finding</th><th>Where</th><th>Suggested fix</th></tr></thead>
+    <!-- Optional: delete when the project has no roles. -->
+    <h3 style="margin-block-end:10px"><span lang="en">Who can do what</span><span lang="ar">مين يقدر يعمل إيه</span></h3>
+    <div class="panel scroll">
+      <table class="matrix">
+        <thead><tr><th><span lang="en">Permission</span><span lang="ar">الصلاحية</span></th><th>[role-1]</th><th>[role-2]</th><th>[role-3]</th></tr></thead>
         <tbody>
-          <tr><td><span class="sev high">High</span></td><td>[Finding]</td><td><span class="path">[path]</span></td><td>[Fix]</td></tr>
-          <tr><td><span class="sev medium">Medium</span></td><td>[Finding]</td><td><span class="path">[path]</span></td><td>[Fix]</td></tr>
-          <tr><td><span class="sev low">Low</span></td><td>[Finding]</td><td><span class="path">[path]</span></td><td>[Fix]</td></tr>
+          <tr data-item><td><code>[resource.action]</code></td><td class="yes">✓</td><td class="yes">✓</td><td class="no">·</td></tr>
+          <tr data-item><td><code>[resource.action]</code></td><td class="yes">✓</td><td class="no">·</td><td class="no">·</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <section id="milestones">
-    <h2>Milestones</h2>
-    <p class="section-lede">[Plan storyboards: the build order. Project storyboards: the recommended next steps.]</p>
-    <div class="grid">
-      <div class="card milestone">
-        <div class="phase">Phase 1</div>
-        <h3>[Foundation]</h3>
-        <ul><li>[Scope item]</li><li>[Scope item]</li></ul>
-        <div class="done">Done when: [a check anyone can run]</div>
+  <section id="api">
+    <div class="head"><h2><span lang="en">API inventory</span><span lang="ar">جرد الـ API</span></h2><span class="opt"><span lang="en">optional</span><span lang="ar">اختياري</span></span></div>
+    <p class="lede more">[How many endpoints, how they were counted, and the base path.]</p>
+    <details class="group" open>
+      <summary>[Area or app] <span class="count">[N]</span></summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th><span lang="en">Method</span><span lang="ar">النوع</span></th><th><span lang="en">Path</span><span lang="ar">المسار</span></th><th><span lang="en">Who</span><span lang="ar">مين</span></th><th><span lang="en">Limit</span><span lang="ar">الحد</span></th></tr></thead>
+          <tbody>
+            <tr data-item><td><span class="method get">GET</span></td><td><span class="path">[/api/things/]</span></td><td>[public | signed in | permission slug]</td><td>[—]</td></tr>
+            <tr data-item><td><span class="method post">POST</span></td><td><span class="path">[/api/things/]</span></td><td>[things.create]</td><td>[10/min]</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="card milestone">
-        <div class="phase">Phase 2</div>
-        <h3>[Core features]</h3>
-        <ul><li>[Scope item]</li></ul>
-        <div class="done">Done when: [check]</div>
+    </details>
+  </section>
+
+  <section id="delivery">
+    <div class="head"><h2><span lang="en">Delivery and operations</span><span lang="ar">النشر والتشغيل</span></h2></div>
+    <p class="lede more">[How a commit reaches production, what runs on a timer, and the state of the branches.]</p>
+    <ol class="pipeline">
+      <li>[Push to branch]<small>[which branches]</small></li>
+      <li>[Lint · types · tests]<small>[tools]</small></li>
+      <li>[Build]<small>[artifact]</small></li>
+      <li>[Migrate]<small>[how]</small></li>
+      <li>[Health check · rollback]<small>[how]</small></li>
+    </ol>
+    <div class="cols" style="margin-block-end:22px">
+      <div><h3 style="margin-block-end:6px"><span lang="en">Environments</span><span lang="ar">البيئات</span></h3><p class="note">[Local, staging, production, and which branch deploys where.]</p></div>
+      <div><h3 style="margin-block-end:6px"><span lang="en">Backups</span><span lang="ar">النسخ الاحتياطي</span></h3><p class="note">[Schedule, how it is checked, retention, off-server copy, last restore test.]</p></div>
+    </div>
+
+    <!-- Optional: scheduled jobs on a 24-hour clock. --h is the hour (13.5 = 13:30); a window is --from/--to. Add class "off" to a track that is installed but not enabled. -->
+    <h3 style="margin-block-end:10px"><span lang="en">Scheduled jobs</span><span lang="ar">المهام المجدولة</span> <span class="opt">[time zone]</span></h3>
+    <div class="panel clock">
+      <div class="row" data-item><code>[job_name]</code><div class="track"><span class="span" style="--from:13;--to:22"></span></div></div>
+      <div class="row" data-item><code>[nightly_job]</code><div class="track"><span class="at" style="--h:2.25"></span></div></div>
+      <div class="row" data-item><code>[disabled_job]</code><div class="track off"><span class="at" style="--h:3.5"></span></div></div>
+      <div class="axis"><span></span><div><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+    </div>
+
+    <h3 style="margin:22px 0 10px"><span lang="en">Git health</span><span lang="ar">حالة git</span></h3>
+    <div class="panel scroll">
+      <table>
+        <thead><tr><th><span lang="en">Repo</span><span lang="ar">المستودع</span></th><th><span lang="en">Branch</span><span lang="ar">الفرع</span></th><th><span lang="en">Uncommitted</span><span lang="ar">غير محفوظ</span></th><th><span lang="en">Unpushed</span><span lang="ar">غير مرفوع</span></th><th><span lang="en">Branches</span><span lang="ar">الفروع</span></th><th><span lang="en">Last commit</span><span lang="ar">آخر commit</span></th></tr></thead>
+        <tbody>
+          <tr data-item><td>[repo]</td><td><code>[branch]</code></td><td>[0]</td><td>[0]</td><td>[local / remote · stale]</td><td><span class="path">[hash date subject]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="config">
+    <div class="head"><h2><span lang="en">Configuration</span><span lang="ar">الإعدادات</span></h2></div>
+    <p class="lede more"><span lang="en">Names only. Values never appear on this page.</span><span lang="ar">الأسماء بس. القيم عمرها ما تظهر في الصفحة دي.</span></p>
+    <div class="panel scroll" style="margin-block-end:22px">
+      <table>
+        <thead><tr><th><span lang="en">Variable</span><span lang="ar">المتغير</span></th><th><span lang="en">Required</span><span lang="ar">مطلوب</span></th><th><span lang="en">Used by</span><span lang="ar">بيستخدمه</span></th><th><span lang="en">For</span><span lang="ar">لإيه</span></th></tr></thead>
+        <tbody>
+          <tr data-item><td><code>[VAR_NAME]</code></td><td>[yes | no, default]</td><td>[repo]</td><td>[what it controls]</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin-block-end:10px"><span lang="en">Data that leaves the system</span><span lang="ar">بيانات بتخرج برة النظام</span></h3>
+    <div class="panel scroll">
+      <table>
+        <thead><tr><th><span lang="en">Service</span><span lang="ar">الخدمة</span></th><th><span lang="en">What is sent</span><span lang="ar">إيه اللي بيتبعت</span></th><th><span lang="en">Why</span><span lang="ar">ليه</span></th></tr></thead>
+        <tbody>
+          <tr data-item><td>[Service]</td><td>[fields or files]</td><td>[purpose]</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="quality">
+    <div class="head"><h2><span lang="en">Code health</span><span lang="ar">صحة الكود</span></h2><span class="opt"><span lang="en">optional</span><span lang="ar">اختياري</span></span></div>
+    <div class="cols">
+      <div>
+        <h3 style="margin-block-end:10px"><span lang="en">Tests by area</span><span lang="ar">الاختبارات لكل جزء</span></h3>
+        <!-- --max is the largest value in the list. Add class "low" to a thin bar. -->
+        <div class="panel bars">
+          <div class="row" data-item><span>[area]</span><span class="bar" style="--v:120;--max:120"></span><span class="n">[120]</span></div>
+          <div class="row" data-item><span>[area]</span><span class="bar low" style="--v:8;--max:120"></span><span class="n">[8]</span></div>
+        </div>
       </div>
-      <div class="card milestone">
-        <div class="phase">Phase 3</div>
-        <h3>[Launch]</h3>
-        <ul><li>[Scope item]</li></ul>
-        <div class="done">Done when: [check]</div>
+      <div>
+        <h3 style="margin-block-end:10px"><span lang="en">Largest files</span><span lang="ar">أكبر الملفات</span></h3>
+        <div class="panel bars">
+          <div class="row" data-item><span class="path">[File.tsx]</span><span class="bar" style="--v:2400;--max:2400"></span><span class="n">[2400]</span></div>
+          <div class="row" data-item><span class="path">[file.py]</span><span class="bar" style="--v:1200;--max:2400"></span><span class="n">[1200]</span></div>
+        </div>
       </div>
     </div>
   </section>
 
+  <section id="risks">
+    <div class="head"><h2><span lang="en">Risks and gaps</span><span lang="ar">المخاطر والثغرات</span></h2></div>
+    <p class="lede more">[Worst first. ✓ marks a finding re-checked in the code while drawing this page.]</p>
+    <div class="tally needs-js" id="tally" aria-hidden="true"></div>
+    <div class="chips needs-js" data-filter="sev" aria-label="Severity">
+      <button type="button" class="chip" data-value="high" aria-pressed="false"><span class="dot" style="--c:var(--red)"></span><span lang="en">High</span><span lang="ar">عالية</span> <span data-count="high"></span></button>
+      <button type="button" class="chip" data-value="medium" aria-pressed="false"><span class="dot" style="--c:var(--amber)"></span><span lang="en">Medium</span><span lang="ar">متوسطة</span> <span data-count="medium"></span></button>
+      <button type="button" class="chip" data-value="low" aria-pressed="false"><span class="dot" style="--c:var(--green)"></span><span lang="en">Low</span><span lang="ar">منخفضة</span> <span data-count="low"></span></button>
+    </div>
+    <details class="risk" data-item data-sev="high">
+      <summary>
+        <span class="sev"><span lang="en">High</span><span lang="ar">عالية</span></span>
+        <span class="what">[What is wrong, in one sentence.]</span>
+        <span class="checked">✓ <span lang="en">checked</span><span lang="ar">اتأكد</span></span>
+      </summary>
+      <div class="body">
+        <span class="path where-s">[path/to/file.py:42]</span>
+        <pre class="evidence more">[two or three lines of code that show it — never secrets]</pre>
+        <p class="fix">[The fix.]</p>
+      </div>
+    </details>
+    <details class="risk" data-item data-sev="medium">
+      <summary><span class="sev"><span lang="en">Medium</span><span lang="ar">متوسطة</span></span><span class="what">[Finding.]</span><span></span></summary>
+      <div class="body"><span class="path where-s">[path]</span><p class="fix">[Fix.]</p></div>
+    </details>
+    <details class="risk" data-item data-sev="low">
+      <summary><span class="sev"><span lang="en">Low</span><span lang="ar">منخفضة</span></span><span class="what">[Finding.]</span><span></span></summary>
+      <div class="body"><span class="path where-s">[path]</span><p class="fix">[Fix.]</p></div>
+    </details>
+  </section>
+
+  <section id="runbook">
+    <div class="head"><h2><span lang="en">Runbook</span><span lang="ar">دليل التشغيل</span></h2></div>
+    <p class="lede more">[Commands as the repo documents them. Placeholders in angle brackets, never real hosts or secrets.]</p>
+    <div class="cols">
+      <div data-item>
+        <h3><span lang="en">Run locally</span><span lang="ar">التشغيل محليًا</span></h3>
+        <div class="cmd"><pre><code>[install command]
+[start command]</code></pre><button type="button" class="needs-js" data-copy><span lang="en">Copy</span><span lang="ar">نسخ</span></button></div>
+      </div>
+      <div data-item>
+        <h3><span lang="en">Deploy and roll back</span><span lang="ar">النشر والرجوع</span></h3>
+        <div class="cmd"><pre><code>[deploy command]</code></pre><button type="button" class="needs-js" data-copy><span lang="en">Copy</span><span lang="ar">نسخ</span></button></div>
+      </div>
+      <div data-item>
+        <h3><span lang="en">Restore a backup</span><span lang="ar">استرجاع نسخة احتياطية</span></h3>
+        <div class="cmd"><pre><code>[restore command]</code></pre><button type="button" class="needs-js" data-copy><span lang="en">Copy</span><span lang="ar">نسخ</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="glossary">
+    <div class="head"><h2><span lang="en">Glossary</span><span lang="ar">المصطلحات</span></h2></div>
+    <p class="lede more">[The project's own words, so a newcomer can read the code.]</p>
+    <dl class="glossary">
+      <div data-item><dt>[Term]</dt><dd>[What it means here, and the table or file it maps to.]</dd></div>
+      <div data-item><dt>[Term]</dt><dd>[Meaning.]</dd></div>
+    </dl>
+  </section>
+
+  <section id="next">
+    <div class="head"><h2><span lang="en">Next steps</span><span lang="ar">الخطوات التالية</span></h2></div>
+    <p class="lede more">[Plan storyboards: the build order. Project storyboards: the recommended fixes, in order.]</p>
+    <ol class="phases">
+      <li><h3>[Phase name]</h3><ul><li>[Scope item]</li><li>[Scope item]</li></ul><p class="done"><span lang="en">Done when:</span><span lang="ar">تكتمل لما:</span> [a check anyone can run]</p></li>
+      <li><h3>[Phase name]</h3><ul><li>[Scope item]</li></ul><p class="done"><span lang="en">Done when:</span><span lang="ar">تكتمل لما:</span> [check]</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    <span lang="en">Drawn with the ironclad storyboard template from the code at the revision above. No secrets, hosts or personal data by design.</span>
+    <span lang="ar">اترسمت بقالب ironclad من الكود عند المراجعة المذكورة فوق. من غير أسرار أو عناوين سيرفرات أو بيانات شخصية.</span>
+  </footer>
 </main>
+</div>
 
-<footer>
-  <div class="wrap">Generated with the ironclad storyboard template. Contains no secrets by design.</div>
-</footer>
+<script>
+(function () {
+  var d = document.documentElement, $ = function (s, r) { return (r || document).querySelector(s); },
+      $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("ironclad-storyboard") || "{}"); } catch (e) {}
+  function save(k, v) { saved[k] = v; try { localStorage.setItem("ironclad-storyboard", JSON.stringify(saved)); } catch (e) {} }
 
+  // Theme
+  function setTheme(t) {
+    if (t === "light" || t === "dark") d.setAttribute("data-theme", t); else d.removeAttribute("data-theme");
+    $$("[data-theme]", $(".bar")).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.theme === (d.getAttribute("data-theme") || "auto"))); });
+  }
+  $$("button[data-theme]").forEach(function (b) { b.addEventListener("click", function () { setTheme(b.dataset.theme); save("theme", b.dataset.theme); }); });
+  setTheme(d.getAttribute("data-theme") || "auto");
+
+  // Language
+  var q = $("#q");
+  function setLang(l) {
+    d.lang = l; d.dir = l === "ar" ? "rtl" : "ltr";
+    $$("button[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+    if (q) q.placeholder = q.getAttribute("data-ph-" + l) || q.getAttribute("data-ph-en");
+  }
+  $$("button[data-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); save("lang", b.dataset.lang); }); });
+  setLang(d.lang);
+
+  // Search and filters share one pass, so a match is never hidden by a closed or filtered parent.
+  var items = $$("[data-item]"), filters = {};
+  items.forEach(function (el) { el._text = el.textContent.toLowerCase(); });
+  function apply() {
+    var term = (q && q.value || "").trim().toLowerCase(), shown = 0;
+    items.forEach(function (el) {
+      var ok = !term || el._text.indexOf(term) > -1;
+      Object.keys(filters).forEach(function (key) {
+        var want = filters[key]; if (!want.length) return;
+        var have = el.getAttribute("data-" + key);
+        if (have !== null && want.indexOf(have) < 0) ok = false;
+      });
+      el.classList.toggle("is-hidden", !ok);
+      if (ok) shown++;
+      if (ok && term && el.tagName === "DETAILS") el.open = true;
+      if (ok && term) { var g = el.closest("details"); if (g) g.open = true; }
+    });
+    $$("ul.register, details.group, .entities").forEach(function (box) {
+      var any = $$("[data-item]", box).some(function (el) { return !el.classList.contains("is-hidden"); });
+      box.classList.toggle("is-hidden", !any);
+      var prev = box.previousElementSibling;
+      if (prev && prev.classList.contains("area")) prev.classList.toggle("is-hidden", !any);
+    });
+    var hits = $("#hits");
+    if (hits) hits.textContent = term ? shown + (d.lang === "ar" ? " نتيجة" : " found") : "";
+  }
+  if (q) {
+    q.addEventListener("input", apply);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && document.activeElement !== q && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+      if (e.key === "Escape" && document.activeElement === q) { q.value = ""; apply(); }
+    });
+  }
+  $$(".chips[data-filter]").forEach(function (group) {
+    var key = group.getAttribute("data-filter"); filters[key] = [];
+    $$(".chip", group).forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var on = chip.getAttribute("aria-pressed") !== "true", v = chip.dataset.value;
+        chip.setAttribute("aria-pressed", String(on));
+        filters[key] = on ? filters[key].concat(v) : filters[key].filter(function (x) { return x !== v; });
+        apply();
+      });
+    });
+  });
+
+  // Risk tally
+  var tally = $("#tally");
+  if (tally) {
+    ["high", "medium", "low"].forEach(function (s) {
+      var n = $$('.risk[data-sev="' + s + '"]').length, c = $('[data-count="' + s + '"]');
+      if (c) c.textContent = n;
+      if (n) { var bar = document.createElement("span"); bar.className = s; bar.style.setProperty("--n", n); tally.appendChild(bar); }
+    });
+  }
+
+  // Compact and print
+  var compact = $("#compact");
+  function setCompact(on) { d.classList.toggle("compact", on); if (compact) compact.setAttribute("aria-pressed", String(on)); }
+  if (compact) compact.addEventListener("click", function () { var on = !d.classList.contains("compact"); setCompact(on); save("compact", on); });
+  setCompact(!!saved.compact);
+  var reopen = [];
+  window.addEventListener("beforeprint", function () { reopen = $$("details:not([open])"); reopen.forEach(function (x) { x.open = true; }); });
+  window.addEventListener("afterprint", function () { reopen.forEach(function (x) { x.open = false; }); });
+  var pr = $("#print"); if (pr) pr.addEventListener("click", function () { window.print(); });
+
+  // Copy buttons
+  $$("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var code = b.parentNode.querySelector("code"), label = b.innerHTML;
+      navigator.clipboard.writeText(code.textContent).then(function () { b.textContent = d.lang === "ar" ? "اتنسخ" : "Copied"; setTimeout(function () { b.innerHTML = label; }, 1400); });
+    });
+  });
+
+  // Architecture: trace a node's connections on hover, focus or tap.
+  $$(".diagram svg").forEach(function (svg) {
+    var nodes = $$(".node", svg), edges = $$(".edge", svg);
+    function focus(id) {
+      if (!id) { svg.removeAttribute("data-focus"); return; }
+      svg.setAttribute("data-focus", id);
+      var linked = [id];
+      edges.forEach(function (e) {
+        var on = e.dataset.from === id || e.dataset.to === id;
+        e.classList.toggle("on", on);
+        if (on) linked.push(e.dataset.from, e.dataset.to);
+      });
+      nodes.forEach(function (n) { n.classList.toggle("on", linked.indexOf(n.dataset.id) > -1); });
+    }
+    nodes.forEach(function (n) {
+      n.addEventListener("mouseenter", function () { focus(n.dataset.id); });
+      n.addEventListener("focus", function () { focus(n.dataset.id); });
+      n.addEventListener("click", function () { focus(svg.getAttribute("data-focus") === n.dataset.id ? null : n.dataset.id); });
+      n.addEventListener("mouseleave", function () { focus(null); });
+      n.addEventListener("blur", function () { focus(null); });
+    });
+  });
+
+  // Section index follows the reader; the bar shows how far they are.
+  var links = $$(".index a"), byId = {};
+  links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) { a.removeAttribute("aria-current"); });
+        var a = byId[en.target.id];
+        if (!a) return;
+        a.setAttribute("aria-current", "true");
+        // On narrow screens the index is a horizontal strip: keep the current entry in view
+        // by scrolling the strip only, never the page.
+        var strip = a.closest("ol");
+        if (strip && strip.scrollWidth > strip.clientWidth) {
+          var r = a.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+          if (r.left < sr.left || r.right > sr.right) strip.scrollLeft += r.left - sr.left - 24;
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    $$("main section[id]").forEach(function (s) { io.observe(s); });
+  }
+  var bar = $(".progress");
+  function progress() { var h = d.scrollHeight - innerHeight; bar.style.setProperty("--read", h > 0 ? Math.min(1, scrollY / h) : 0); }
+  addEventListener("scroll", progress, { passive: true }); progress();
+})();
+</script>
 </body>
 </html>

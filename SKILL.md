@@ -16,14 +16,15 @@ win.
 The first time ironclad applies in a conversation, before planning or
 building anything, ask the user one question:
 
-> Arabic or English? / عربي ولا إنجليزي؟
+> Arabic, English, or both? / عربي، إنجليزي، ولا الاتنين؟
 
 Then use that language for everything that follows: replies, questions,
-plans, storyboards and reports. Code, identifiers, paths, commands and commit
+plans, storyboards and reports. "Both" means replies in the language the
+user writes in, and storyboards with a language switch. Code, identifiers, paths, commands and commit
 messages stay in English. Skip the question if the user already wrote in a
 clear language and said which they want, or if an earlier answer in the same
 conversation (or the project's own instructions) settles it. Arabic output
-is right-to-left: storyboards start from the Arabic template.
+is right-to-left; the storyboard template handles the direction.
 
 ## When this applies
 
@@ -48,8 +49,9 @@ Before your first change in an unfamiliar project, map it, then show the map
 as one self-contained HTML page with a modern design: what the project is for,
 every feature and where it lives in the code, the architecture, the data
 model, the user journeys, how it is tested and deployed, and the risks you
-found. Start from [assets/storyboard.html](assets/storyboard.html) for English or
-[assets/storyboard.ar.html](assets/storyboard.ar.html) for Arabic.
+found. Start from [assets/storyboard.html](assets/storyboard.html): one
+template for English, Arabic or both, with light and dark themes, search,
+filters and print built in.
 
 For a new project the storyboard comes before any code: the problem, the
 users, the features, the screens, the data, the architecture and the

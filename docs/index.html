@@ -148,26 +148,28 @@
   .card.wide { grid-column: span 2; }
 
   /* Storyboard preview */
-  .preview { border-radius: 22px; border: 1px solid var(--line); background: #f6f7fb; color: #141826; padding: 28px;
+  .preview { border-radius: 6px; border: 1.5px solid #13233a; background: #fbfcfd; color: #13233a; padding: 28px;
+    background-image: linear-gradient(rgb(31 95 191 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(31 95 191 / 0.08) 1px, transparent 1px); background-size: 20px 20px;
     box-shadow: 0 50px 120px -50px rgb(255 122 26 / 0.35); }
   .preview .pv-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 22px; }
-  .preview .pv-nav span { font-size: 12px; color: #5b6478; padding: 4px 10px; border-radius: 999px; background: #eceef5; }
-  .preview .pv-eyebrow { color: #4f46e5; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .preview .pv-nav span { font-size: 12px; color: #4c5e73; padding: 4px 10px; border-radius: 6px; background: #e9eef3; }
+  .preview .pv-eyebrow { color: #1f5fbf; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
   html[lang="ar"] .preview .pv-eyebrow { letter-spacing: 0; }
-  .preview .pv-h { font-size: 30px; font-weight: 800; margin: 4px 0 18px; letter-spacing: -0.02em; }
+  .preview .pv-h { font-family: "DIN Condensed", "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif; font-size: 40px; font-weight: 700; margin: 4px 0 18px; line-height: 1; }
+  html[lang="ar"] .preview .pv-h { font-family: var(--font-ar); font-size: 30px; }
   .pv-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-block-end: 14px; }
-  .pv-stats div { background: #fff; border: 1px solid #e3e6ef; border-radius: 12px; padding: 12px; }
+  .pv-stats div { background: #fbfcfd; border: 1px solid #cdd6e0; border-radius: 6px; padding: 12px; }
   .pv-stats b { display: block; font-size: 22px; }
-  .pv-stats small { color: #5b6478; }
+  .pv-stats small { color: #4c5e73; }
   .pv-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
-  .pv-box { background: #fff; border: 1px solid #e3e6ef; border-radius: 12px; padding: 14px; font-size: 13px; color: #5b6478; }
-  .pv-box strong { display: block; color: #141826; font-size: 14px; margin-block-end: 6px; }
+  .pv-box { background: #fbfcfd; border: 1px solid #cdd6e0; border-radius: 6px; padding: 14px; font-size: 13px; color: #4c5e73; }
+  .pv-box strong { display: block; color: #13233a; font-size: 14px; margin-block-end: 6px; }
   .sev { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-inline-end: 6px; }
-  .sev.h { color: #d23c3c; background: #fbe9e9; } .sev.m { color: #b7791f; background: #fbf1df; }
+  .sev.h { color: #b8322a; background: rgb(184 50 42 / 0.08); } .sev.m { color: #b7791f; background: #fbf1df; }
   .pv-arch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; direction: ltr; }
-  .pv-arch span { padding: 6px 10px; border-radius: 8px; background: #f0f2f8; color: #141826; font-size: 12px; border: 1px solid #e3e6ef; }
-  .pv-arch .api { background: #eef0ff; border-color: #4f46e5; }
-  .pv-arch i { font-style: normal; color: #5b6478; }
+  .pv-arch span { padding: 6px 10px; border-radius: 4px; background: #fbfcfd; color: #13233a; font-size: 12px; border: 1px solid #13233a; }
+  .pv-arch .api { background: rgb(31 95 191 / 0.09); border-color: #1f5fbf; }
+  .pv-arch i { font-style: normal; color: #7a8ba0; }
   .pv-cap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-block-start: 18px; color: var(--muted); font-size: 14px; }
   .pv-cap a { color: var(--molten-2); }
 
@@ -262,7 +264,7 @@
         <span lang="ar">خلّي الـ AI agent بتاعك يبني زي <span class="heat">senior engineer</span>.</span>
       </h1>
       <p class="lede">
-        <span lang="en">ironclad is one set of engineering and security standards your agent follows on every task. It storyboards before it codes, keeps git clean, makes writes safe to repeat, and never says "done" without proof. In Arabic or English.</span>
+        <span lang="en">ironclad is one set of engineering and security standards your agent follows on every task. It storyboards before it codes, keeps git clean, makes writes safe to repeat, and never says "done" without proof. In Arabic, English, or both.</span>
         <span lang="ar">ironclad مجموعة واحدة من معايير الهندسة والأمان يمشي عليها الـ agent في كل مهمة: يعمل ستوري بورد قبل الكود، يحافظ على git نضيف، يخلي أي عملية آمنة لو اتكررت، وعمره ما يقول "خلصت" من غير دليل. بالعربي أو بالإنجليزي.</span>
       </p>
       <div class="cta">
@@ -296,7 +298,7 @@
         <h2><span lang="en">It asks one question, then works your way.</span><span lang="ar">بتسأل سؤال واحد، وبعدين تشتغل على طريقتك.</span></h2>
         <p class="sub"><span lang="en">The first thing the agent does is ask which language you want. Every plan, storyboard and report after that is in your language. Code stays in English.</span><span lang="ar">أول حاجة الـ agent بيعملها إنه يسألك عايز أنهي لغة. كل خطة وستوري بورد وتقرير بعد كده بلغتك، والكود يفضل بالإنجليزي.</span></p>
         <ol class="steps">
-          <li><span class="n">1</span><div><h3><span lang="en">Language</span><span lang="ar">اللغة</span></h3><p><span lang="en">Arabic or English? Asked once, remembered for the whole conversation.</span><span lang="ar">عربي ولا إنجليزي؟ بيسأل مرة واحدة ويفتكر طول المحادثة.</span></p></div></li>
+          <li><span class="n">1</span><div><h3><span lang="en">Language</span><span lang="ar">اللغة</span></h3><p><span lang="en">Arabic, English, or both? Asked once, remembered for the whole conversation.</span><span lang="ar">عربي، إنجليزي، ولا الاتنين؟ بيسأل مرة واحدة ويفتكر طول المحادثة.</span></p></div></li>
           <li><span class="n">2</span><div><h3><span lang="en">Storyboard</span><span lang="ar">الستوري بورد</span></h3><p><span lang="en">A modern HTML page of every feature, the architecture, data, journeys and risks. For a new project, the plan comes before any code.</span><span lang="ar">صفحة HTML حديثة فيها كل ميزة والمعمارية والداتا والرحلات والمخاطر. ولو مشروع جديد، الخطة قبل أي كود.</span></p></div></li>
           <li><span class="n">3</span><div><h3><span lang="en">Build to standard</span><span lang="ar">بناء على المعايير</span></h3><p><span lang="en">Permissions, idempotency, debounce, rate limits, secrets, migrations: the rules for the topic at hand.</span><span lang="ar">الصلاحيات، الـ idempotency، الـ debounce، الـ rate limits، الأسرار، الـ migrations: قواعد الموضوع اللي شغال فيه.</span></p></div></li>
           <li><span class="n">4</span><div><h3><span lang="en">Prove it</span><span lang="ar">يثبت</span></h3><p><span lang="en">Runs what CI runs, then reports what changed, what was verified, and where every commit is.</span><span lang="ar">يشغل اللي الـ CI بيشغله، ويقولك إيه اللي اتغير، إيه اللي اتأكد منه، وكل commit فين.</span></p></div></li>
@@ -307,7 +309,7 @@
         <div class="top"><i></i><i></i><i></i><span>~/projects/new-app</span></div>
         <div class="msgs">
           <div class="msg user"><span class="who"><span lang="en">You</span><span lang="ar">إنت</span></span><span lang="en">I want a bus tracking app for schools.</span><span lang="ar">عايز تطبيق لتتبع أتوبيسات المدارس.</span></div>
-          <div class="msg agent"><span class="who">Agent</span><span class="bi" dir="ltr"><bdi>Arabic or English?</bdi> / <bdi dir="rtl">عربي ولا إنجليزي؟</bdi></span></div>
+          <div class="msg agent"><span class="who">Agent</span><span class="bi" dir="ltr"><bdi>Arabic, English, or both?</bdi> / <bdi dir="rtl">عربي، إنجليزي، ولا الاتنين؟</bdi></span></div>
           <div class="msg user"><span class="who"><span lang="en">You</span><span lang="ar">إنت</span></span>عربي</div>
           <div class="msg agent" dir="rtl" lang="ar-EG" style="text-align:right"><span class="who">Agent</span>تمام. قبل أي كود، دي أسئلة سريعة عن المستخدمين والمنصات، وبعدها هعملك ستوري بورد للخطة.</div>
           <div class="msg agent"><span class="who">Agent</span><span class="ok">✓ storyboard.html · 9 sections · 3 milestones</span></div>
@@ -395,11 +397,8 @@
         </div>
       </div>
       <div class="pv-cap">
-        <span><span lang="en">Two templates ship with ironclad: English and Arabic.</span><span lang="ar">ironclad فيها قالبين: إنجليزي وعربي.</span></span>
-        <span>
-          <a href="https://github.com/abdalrhmanreda/ironclad/blob/main/assets/storyboard.html">storyboard.html</a> ·
-          <a href="https://github.com/abdalrhmanreda/ironclad/blob/main/assets/storyboard.ar.html">storyboard.ar.html</a>
-        </span>
+        <span><span lang="en">One template for English, Arabic or both: light and dark themes, search, filters, a traceable architecture diagram and print.</span><span lang="ar">قالب واحد للعربي والإنجليزي والاتنين: ثيم فاتح وغامق، بحث، فلاتر، رسمة معمارية تفاعلية، وطباعة.</span></span>
+        <span><a href="https://github.com/abdalrhmanreda/ironclad/blob/main/assets/storyboard.html">storyboard.html</a></span>
       </div>
     </div>
   </section>
@@ -464,7 +463,7 @@ args = [<span class="s">"-y"</span>, <span class="s">"github:abdalrhmanreda/iron
       <div class="tools">
         <div class="tool"><code>ironclad_guide(topic)</code><span><span lang="en">The standards for one topic: overview, storyboard, security, flutter…</span><span lang="ar">معايير موضوع واحد: overview، storyboard، security، flutter…</span></span></div>
         <div class="tool"><code>ironclad_checklist(stage)</code><span><span lang="en">Before commit, before push, after deploy, data change, Flutter release…</span><span lang="ar">قبل الـ commit، قبل الـ push، بعد الـ deploy، تغيير الداتا، إصدار Flutter…</span></span></div>
-        <div class="tool"><code>ironclad_storyboard_template(language)</code><span><span lang="en">The HTML template, in <code>en</code> or <code>ar</code>.</span><span lang="ar">قالب الـ HTML، بالـ <code>en</code> أو الـ <code>ar</code>.</span></span></div>
+        <div class="tool"><code>ironclad_storyboard_template(language)</code><span><span lang="en">The HTML template, set up for <code>en</code>, <code>ar</code> or <code>both</code>.</span><span lang="ar">قالب الـ HTML، جاهز لـ <code>en</code> أو <code>ar</code> أو <code>both</code>.</span></span></div>
         <div class="tool"><code>ironclad_search(query)</code><span><span lang="en">Every rule that mentions a word.</span><span lang="ar">كل قاعدة فيها كلمة معينة.</span></span></div>
         <div class="tool"><code>storyboard_project · storyboard_plan · review</code><span><span lang="en">Ready-made prompts. Leave the language empty and the agent asks.</span><span lang="ar">prompts جاهزة. سيب اللغة فاضية والـ agent هيسألك.</span></span></div>
       </div>

@@ -4,9 +4,9 @@
 served as an MCP server, that makes Claude, Codex, Cursor and other agents
 work like a careful senior engineer:
 
-- **Arabic or English.** The first thing the agent asks is which language you
-  want. Plans, storyboards and reports follow your answer; code stays in
-  English.
+- **Arabic, English, or both.** The first thing the agent asks is which
+  language you want. Plans, storyboards and reports follow your answer; code
+  stays in English.
 - **Storyboard first.** On an unfamiliar codebase, the agent maps it and hands
   you a modern HTML page explaining every feature, the architecture, the data,
   the journeys and the risks. On a new project it storyboards the plan before
@@ -47,8 +47,8 @@ references/
   web.md                  web backends (Django/DRF notes) and frontends (Next.js notes)
   flutter.md              Flutter structure, networking, security, UI, release
   checklists.md           new project, commit, push, deploy, data change, release
-assets/storyboard.html    storyboard template, English (light/dark, printable)
-assets/storyboard.ar.html storyboard template, Arabic, right to left
+assets/storyboard.html    storyboard template: English, Arabic (RTL) or both,
+                          light/dark, search, filters, print
 mcp/server.js             the MCP server
 docs/index.html           the landing page (GitHub Pages)
 ```
@@ -124,9 +124,9 @@ args = ["-y", "github:abdalrhmanreda/ironclad"]
 | --- | --- | --- |
 | Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `flutter`… |
 | Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `after-deploy`, `data-change`, `security-review`, `flutter-release`, `end-of-task` |
-| Tool | `ironclad_storyboard_template(language)` | The HTML template, `en` or `ar` |
+| Tool | `ironclad_storyboard_template(language)` | The HTML template, set up for `en`, `ar` or `both` |
 | Tool | `ironclad_search(query)` | Every rule that mentions a word |
-| Resource | `ironclad://skill`, `ironclad://references/{topic}`, `ironclad://assets/storyboard.html`, `ironclad://assets/storyboard.ar.html` | The same files, for clients that read resources |
+| Resource | `ironclad://skill`, `ironclad://references/{topic}`, `ironclad://assets/storyboard.html` | The same files, for clients that read resources |
 | Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)` | Ready-made starts. Leave `language` empty and the agent asks first |
 
 To make an agent use it on every task, add this to the project's `AGENTS.md`
@@ -145,8 +145,8 @@ Follow the ironclad standards. Before your first change in this repo, call
 - "Review this change with ironclad, focus on security."
 - "Move these tables from staging to production without duplicates."
 
-The agent asks "Arabic or English?" before it plans anything, then works in
-your answer. The standards themselves are in English, which agents follow most
+The agent asks "Arabic, English, or both?" before it plans anything, then
+works in your answer. The standards themselves are in English, which agents follow most
 reliably.
 
 ## Develop
@@ -176,8 +176,8 @@ or a real review finding, says *why*, and is short enough to follow.
 **ironclad** هي skill للـ AI coding agents، وكمان MCP server، بتخلي Claude وCodex
 وCursor وغيرهم يشتغلوا زي senior engineer حريص:
 
-- **عربي أو إنجليزي:** أول حاجة الـ agent بيسألها: عايز عربي ولا إنجليزي؟ وبعدها
-  كل الخطط والستوري بورد والتقارير بلغتك، والكود يفضل بالإنجليزي.
+- **عربي أو إنجليزي أو الاتنين:** أول حاجة الـ agent بيسألها: عربي، إنجليزي، ولا
+  الاتنين؟ وبعدها كل الخطط والستوري بورد والتقارير بلغتك، والكود يفضل بالإنجليزي.
 - **الـ Storyboard الأول:** لما الـ agent يدخل على مشروع، يفهمه ويعملك صفحة HTML
   بتصميم حديث فيها كل الـ features والـ architecture والداتا والمخاطر. ولو مشروع
   جديد، يعمل storyboard للخطة قبل أي كود.
@@ -205,6 +205,7 @@ claude mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
 
 الموقع: [abdalrhmanreda.github.io/ironclad](https://abdalrhmanreda.github.io/ironclad/?lang=ar)
 
-القالب العربي للستوري بورد (من اليمين للشمال) موجود في `assets/storyboard.ar.html`.
+قالب الستوري بورد واحد للعربي والإنجليزي والاتنين، فيه ثيم فاتح وغامق، وبحث وفلاتر
+وطباعة: `assets/storyboard.html`.
 والقواعد نفسها مكتوبة بالإنجليزي لأن الـ agents بتلتزم بيها
 أدق كده.

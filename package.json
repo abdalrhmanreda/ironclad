@@ -1,6 +1,6 @@
 {
   "name": "ironclad-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Engineering and security standards for AI coding agents, as a skill and an MCP server: storyboard-first workflow, git discipline, idempotency, rate limits, security, data operations, web and Flutter.",
   "type": "module",
   "bin": {

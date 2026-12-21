@@ -7,9 +7,9 @@ the ironclad standards themselves (SKILL.md).
 
 - `SKILL.md` and `references/*.md` hold the content and are the single source
   of truth.
-- `assets/storyboard.html` and `assets/storyboard.ar.html` are the storyboard
-  templates, English and Arabic. Keep their structure and CSS in step: a
-  change to one goes into the other.
+- `assets/storyboard.html` is the storyboard template for English, Arabic and
+  both. Its built-in labels come in `lang="en"` / `lang="ar"` pairs; add
+  both for any new label. The MCP server only changes its `<html>` tag.
 - `docs/index.html` is the landing page, served by GitHub Pages from `docs/`.
   Every text appears twice, `lang="en"` and `lang="ar"`; add both.
 - `mcp/server.js` serves those files and has no text of its own beyond tool
@@ -35,8 +35,9 @@ npm install
 npm test
 ```
 
-Run them before every commit. Open the storyboard templates in a browser in
-light and dark mode after changing them, and the landing page with `?lang=en`
+Run them before every commit. Open the storyboard template in a browser with
+`?theme=light`, `?theme=dark` and (after setting `data-langs="ar en"`)
+`?lang=ar` after changing it, try search and the filters,, and the landing page with `?lang=en`
 and `?lang=ar`.
 
 Commits use Conventional Commits.

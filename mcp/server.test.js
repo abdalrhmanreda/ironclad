@@ -64,15 +64,33 @@ test("storyboard template is a whole HTML page", async () => {
   const { body } = await call("ironclad_storyboard_template");
   assert.match(body, /^<!DOCTYPE html>/);
   assert.match(body, /<\/html>\s*$/);
-  assert.match(body, /<html lang="en" dir="ltr">/);
+  assert.match(body, /<html lang="en" dir="ltr" data-langs="en">/);
 });
 
-test("storyboard template comes in Arabic, right to left", async () => {
-  const { body, error } = await call("ironclad_storyboard_template", { language: "ar" });
-  assert.equal(error, false);
-  assert.match(body, /<html lang="ar" dir="rtl">/);
-  assert.match(body, /نظرة سريعة/);
+test("storyboard template is set up for Arabic or both languages", async () => {
+  const ar = await call("ironclad_storyboard_template", { language: "ar" });
+  assert.equal(ar.error, false);
+  assert.match(ar.body, /<html lang="ar" dir="rtl" data-langs="ar">/);
+  assert.match(ar.body, /<span lang="ar">الملخص<\/span>/);
+  const both = await call("ironclad_storyboard_template", { language: "both" });
+  assert.match(both.body, /data-langs="ar en"/);
   assert.equal((await call("ironclad_storyboard_template", { language: "fr" })).error, true);
+});
+
+test("storyboard template is self-contained and safe to open anywhere", async () => {
+  const { body } = await call("ironclad_storyboard_template");
+  // No outside requests: no remote src, href, url() or import.
+  assert.doesNotMatch(body, /\s(?:src|href)\s*=\s*["']?(?:https?:)?\/\//i);
+  assert.doesNotMatch(body, /url\(\s*["']?(?:https?:)?\/\//i);
+  assert.doesNotMatch(body, /@import/i);
+  // Every section in the index has a target, and ids are unique.
+  const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "duplicate id");
+  for (const [, target] of body.matchAll(/<a href="#([^"]+)"/g)) assert.ok(ids.includes(target), target);
+  // Both languages exist for every built-in label pair.
+  const en = (body.match(/<span lang="en">/g) || []).length;
+  const ar = (body.match(/<span lang="ar">/g) || []).length;
+  assert.equal(en, ar);
 });
 
 test("search finds rules across topics", async () => {
@@ -86,7 +104,6 @@ test("resources list every reference and read them", async () => {
   const uris = resources.map((r) => r.uri);
   assert.ok(uris.includes("ironclad://skill"));
   assert.ok(uris.includes("ironclad://assets/storyboard.html"));
-  assert.ok(uris.includes("ironclad://assets/storyboard.ar.html"));
   for (const topic of topics) assert.ok(uris.includes(`ironclad://references/${topic}`), topic);
 
   const read = await client.readResource({ uri: "ironclad://references/security" });
@@ -101,7 +118,7 @@ test("prompts carry the standards and their arguments", async () => {
   assert.match(plan.messages[0].content.text, /A bus tracking app/);
   assert.match(plan.messages[0].content.text, /# Storyboards/);
   // No language given: the agent must ask for it before planning.
-  assert.match(plan.messages[0].content.text, /Arabic or English\?/);
+  assert.match(plan.messages[0].content.text, /Arabic, English, or both\?/);
 
   const arabic = await client.getPrompt({ name: "storyboard_project", arguments: { language: "Arabic" } });
   assert.match(arabic.messages[0].content.text, /Work in Arabic/);
