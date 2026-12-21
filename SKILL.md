@@ -38,6 +38,7 @@ is right-to-left; the storyboard template handles the direction.
 | Search boxes, typing, scrolling, login limits, retries | [references/debounce-throttle.md](references/debounce-throttle.md) |
 | Auth, permissions, tokens, uploads, secrets, headers, servers | [references/security.md](references/security.md) |
 | Migrations, imports, data moves, deletes, backups | [references/data-ops.md](references/data-ops.md) |
+| Structuring code: DI, singletons, repositories, statuses, side effects | [references/design-patterns.md](references/design-patterns.md) |
 | Web backend or web frontend | [references/web.md](references/web.md) |
 | Flutter or Dart | [references/flutter.md](references/flutter.md) |
 
@@ -59,6 +60,21 @@ milestones. Write no code until the user approves it.
 
 A storyboard never contains secrets: no keys, passwords, tokens, real IPs or
 private customer data.
+
+## Suggest what's missing
+
+Some safeguards are easy to forget until the day they're needed. When you
+map a project, or touch its data, deploys or infrastructure, check for each
+item below. If one is missing, say so in one or two lines: what's missing,
+the risk, and what you would add. Then ask. Don't build infrastructure
+nobody asked for, and don't drop the point either: put it in the
+storyboard's risks and in your end-of-task report.
+
+- **Daily database backup.** Any project with a database that holds real or
+  soon-to-be-real data needs an automatic daily backup: verified, kept for a
+  fixed number of days, and copied off the server. Check that one exists and
+  that its last run succeeded. If there is none, offer to set one up
+  ([references/data-ops.md](references/data-ops.md#daily-backups)).
 
 ## Rules you never break
 

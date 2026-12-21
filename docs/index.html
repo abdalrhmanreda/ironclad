@@ -146,6 +146,8 @@
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
   .card ul { margin: 12px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: 14px; }
   .card.wide { grid-column: span 2; }
+  /* Nine standards: three even rows on wide screens. */
+  #standards .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   /* Storyboard preview */
   /* Mirrors the storyboard template's look: neutral surfaces, one blue accent, rounded cards. */
@@ -210,6 +212,7 @@
   @media (max-width: 900px) {
     .flow { grid-template-columns: 1fr; }
     .card.wide { grid-column: auto; }
+    #standards .grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
     .links { display: none; }
     .lang { margin-inline-start: auto; }
     .pv-stats { grid-template-columns: repeat(2, 1fr); }
@@ -353,7 +356,7 @@
         <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div>
           <h3><span lang="en">Data operations</span><span lang="ar">عمليات الداتا</span></h3>
-          <p><span lang="en">Dry run first, natural-key transfers, safe migrations, deletes and restores without surprises.</span><span lang="ar">dry run الأول، نقل بالمفاتيح الطبيعية، migrations آمنة، ومسح واسترجاع من غير مفاجآت.</span></p>
+          <p><span lang="en">Dry run first, natural-key transfers, safe migrations, and a nudge when a database has no daily backup.</span><span lang="ar">dry run الأول، نقل بالمفاتيح الطبيعية، migrations آمنة، وتنبيه لو الداتابيز مفيهاش باك أب يومي.</span></p>
         </article>
         <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 3 5 12l3 3L20 3zM8 15l-3 3 3 3 6-6-3-3"/></svg></div>
@@ -364,6 +367,11 @@
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg></div>
           <h3>Web</h3>
           <p><span lang="en">REST backends, server-side authorization, React and Next.js frontends, headers and CSP.</span><span lang="ar">REST backends، صلاحيات على السيرفر، فرونت React وNext.js، headers وCSP.</span></p>
+        </article>
+        <article class="card">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7" stroke-linecap="round"/></svg></div>
+          <h3>Design patterns</h3>
+          <p><span lang="en">Singletons and get_it scopes, repositories, adapters, strategies and status state machines, each with when it earns its place.</span><span lang="ar">Singleton وscopes في get_it، repository، adapter، strategy، وstate machine للحالات، وإمتى كل واحد يستاهل.</span></p>
         </article>
       </div>
     </div>

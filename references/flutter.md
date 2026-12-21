@@ -35,6 +35,8 @@ lib/
   singletons, cubits are factories. Register everything in one place at
   startup.
 - Widgets don't call APIs. They call a cubit, which calls a repository.
+- Signed-in data lives in a `get_it` scope that sign-out pops. More on
+  singletons, scopes and repositories in design-patterns.md.
 
 ## Networking
 

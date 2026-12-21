@@ -14,7 +14,8 @@
 - [ ] Permission catalogue (no role-name checks)
 - [ ] Security headers and CSP (web), and secure storage (mobile)
 - [ ] Error shape, pagination and the idempotency approach decided
-- [ ] Backups and restore plan before the first real user
+- [ ] Daily verified database backup with an off-server copy, before the
+      first real user
 
 ## Before commit
 
@@ -42,6 +43,8 @@
       carries the fix
 - [ ] Files that deploys don't copy (timers, nginx config) installed by
       hand, with the commands given to the user
+- [ ] The daily database backup exists and its last run succeeded (if
+      not, say so and offer to add it)
 
 ## Data change
 

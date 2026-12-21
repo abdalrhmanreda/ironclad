@@ -64,6 +64,41 @@ Read-only sessions are easy to enforce: start SQL with
 - Scripts that remove files from a server only move them, or delete only
   after confirming the copy (same size at the destination).
 
+## Daily backups
+
+Every database that holds real data gets an automatic daily backup. If a
+project has none, suggest one before anything else on the server. Don't
+quietly add it, and don't forget it.
+
+**Check what exists.** Look for a dump command (`pg_dump`, `mysqldump`,
+`mongodump`, `sqlite3 .backup`) in scripts, cron entries
+(`crontab -l`, `/etc/cron.d`), systemd timers (`systemctl list-timers`) or
+the CI schedule. For a managed database, check that automated backups or
+point-in-time recovery are on, and for how many days. For Firestore, check
+for scheduled exports (`gcloud firestore export` to a bucket). Then check
+the last run: its log, and the age of the newest file. A backup that
+silently stopped is worse than none, because everyone believes it exists.
+
+**What a good one does:**
+
+1. Runs on a scheduler at a quiet hour, and catches up after downtime
+   (systemd `Persistent=true`, or the managed equivalent).
+2. Dumps in a restorable format (`pg_dump -Fc`), named with the date, to a
+   folder only the service user can read.
+3. Verifies the dump before counting it: non-empty, and it reads back
+   (`pg_restore --list`).
+4. Copies it off the server to a private bucket with a lifecycle rule (for
+   example 30 days), using its own credentials that can only write there.
+5. Keeps a fixed number of local days, and prunes only after the whole run
+   succeeded.
+6. Fails loudly: a non-zero exit that shows up in the logs or an alert, never
+   a silent skip.
+7. Is restored now and then into a scratch database, to prove it works.
+
+Read the connection settings from the same environment file the app uses,
+so the backup can't drift to another database. Never write a password into
+the script or its command line.
+
 ## Restores
 
 - Rehearse into a scratch database first, and inspect it there.

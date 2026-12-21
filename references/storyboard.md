@@ -71,6 +71,8 @@ the findings you will mark as checked.
 12. **Code health** (optional). Tests per area, the largest files.
 13. **Risks.** Security gaps, missing tests, single points of failure,
     uncommitted or stranded work, stale branches, outdated dependencies.
+    No automatic daily backup of a production database is a High risk, and
+    one of the things to do first.
 14. **Runbook.** The commands the repo documents for running locally,
     testing, deploying, rolling back and restoring a backup.
 15. **Glossary.** The project's own domain words and the table or file each

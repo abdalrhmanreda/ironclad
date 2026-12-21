@@ -25,7 +25,11 @@ work like a careful senior engineer:
   upload validation, headers and CSP, container and server hardening,
   dependency audits, and verified backups with an off-server copy.
 - **Data operations.** Dry runs, natural-key transfers, migrations, deletes and
-  restores without surprises.
+  restores without surprises. If a database has no automatic daily backup,
+  the agent says so and offers to set one up.
+- **Design patterns.** When a pattern earns its place: DI and singletons
+  (`get_it` scopes in Flutter), repositories, adapters for outside services,
+  strategies, status state machines, side effects after commit.
 - **Web and Flutter.** Concrete conventions for REST backends, React/Next.js
   frontends and Flutter apps (feature-first, Cubit, Dio, secure storage,
   RTL-first localization, release hardening).
@@ -43,7 +47,8 @@ references/
   idempotency.md          keys, natural uniqueness, client guards, scripts
   debounce-throttle.md    debounce, stale responses, single flight, retries, rate limits
   security.md             authz, tokens, secrets, uploads, web, servers, backups, privacy
-  data-ops.md             migrations, transfers, deletes, restores, environments
+  data-ops.md             migrations, transfers, daily backups, deletes, restores, environments
+  design-patterns.md      DI and singletons (get_it), repositories, adapters, strategies, state machines
   web.md                  web backends (Django/DRF notes) and frontends (Next.js notes)
   flutter.md              Flutter structure, networking, security, UI, release
   checklists.md           new project, commit, push, deploy, data change, release
@@ -186,6 +191,10 @@ or a real review finding, says *why*, and is short enough to follow.
 - **شغل متحقق منه:** بيشغل نفس فحوصات الـ CI قبل ما يقول خلصت.
 - **الـ Idempotency والـ Debounce والـ Rate limits**، و**الأمان** من الصلاحيات
   والـ tokens لحد السيرفر والباك أب، و**عمليات الداتا** من غير مفاجآت.
+- **باك أب يومي:** لو الداتابيز مفيهاش باك أب يومي أوتوماتيك، الـ agent بيقولك
+  ويعرض يعمله، عشان ما يتنسيش.
+- **Design patterns:** إمتى تستخدم كل pattern: الـ DI والـ singleton (والـ scopes
+  في `get_it` في Flutter)، الـ repository، الـ adapter، الـ strategy، والـ state machine.
 - قواعد عملية للـ **Web** وللـ **Flutter**.
 
 **التسطيب كـ skill في Claude Code:**
