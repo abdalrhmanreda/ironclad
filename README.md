@@ -16,6 +16,12 @@ work like a careful senior engineer:
   task.
 - **Verified work.** It runs what CI runs before it says "done", and reports
   failures as failures.
+- **Two-pass audit.** Ask it to audit a codebase and it first tells you the
+  stack, exposure, sensitive data and test coverage, then reports numbered
+  findings (security, dependencies, duplication, cleanups, health) with
+  severity and confidence, and changes nothing. It fixes only the findings
+  you approve by number, one commit per group, running the build and tests
+  after each.
 - **Idempotency.** Idempotency keys, double-tap guards, outboxes, and scripts
   that are safe to run twice.
 - **Debounce, throttle and rate limits.** Search inputs, stale responses,
@@ -51,6 +57,7 @@ references/
   design-patterns.md      DI and singletons (get_it), repositories, adapters, strategies, state machines
   web.md                  web backends (Django/DRF notes) and frontends (Next.js notes)
   flutter.md              Flutter structure, networking, security, UI, release
+  audit.md                two-pass codebase audit: numbered findings, then approved fixes
   checklists.md           new project, commit, push, deploy, data change, release
 assets/storyboard.html    storyboard template: English, Arabic (RTL) or both,
                           light/dark, search, filters, print
@@ -127,12 +134,12 @@ args = ["-y", "github:abdalrhmanreda/ironclad"]
 
 | Kind | Name | Use |
 | --- | --- | --- |
-| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `flutter`… |
+| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `audit`, `flutter`… |
 | Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `after-deploy`, `data-change`, `security-review`, `flutter-release`, `end-of-task` |
 | Tool | `ironclad_storyboard_template(language)` | The HTML template, set up for `en`, `ar` or `both` |
 | Tool | `ironclad_search(query)` | Every rule that mentions a word |
 | Resource | `ironclad://skill`, `ironclad://references/{topic}`, `ironclad://assets/storyboard.html` | The same files, for clients that read resources |
-| Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)` | Ready-made starts. Leave `language` empty and the agent asks first |
+| Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)`, `audit(scope, language)` | Ready-made starts. `review` checks the current change; `audit` runs the two-pass audit on the whole codebase. Leave `language` empty and the agent asks first |
 
 To make an agent use it on every task, add this to the project's `AGENTS.md`
 or `CLAUDE.md`:
@@ -148,6 +155,7 @@ Follow the ironclad standards. Before your first change in this repo, call
 - "Storyboard this project for me."
 - "I want to build a bus tracking app for schools. Storyboard it first."
 - "Review this change with ironclad, focus on security."
+- "Audit this codebase with ironclad. Report first, fix only what I approve."
 - "Move these tables from staging to production without duplicates."
 
 The agent asks "Arabic, English, or both?" before it plans anything, then
@@ -191,6 +199,11 @@ or a real review finding, says *why*, and is short enough to follow.
 - **شغل متحقق منه:** بيشغل نفس فحوصات الـ CI قبل ما يقول خلصت.
 - **الـ Idempotency والـ Debounce والـ Rate limits**، و**الأمان** من الصلاحيات
   والـ tokens لحد السيرفر والباك أب، و**عمليات الداتا** من غير مفاجآت.
+- **Audit على مرحلتين:** اطلب منه يعمل audit للمشروع، فيقولك الأول الـ stack
+  ومكشوف إزاي والداتا الحساسة والتستات، وبعدين يطلع findings مترقمة (أمان،
+  dependencies، تكرار، تنضيف، صحة الكود) بالخطورة ودرجة التأكد، من غير ما
+  يغيّر أي حاجة. وبيصلّح بس اللي توافق عليه بالرقم، commit لكل مجموعة، ويشغّل
+  الـ build والتستات بعد كل واحدة.
 - **باك أب يومي:** لو الداتابيز مفيهاش باك أب يومي أوتوماتيك، الـ agent بيقولك
   ويعرض يعمله، عشان ما يتنسيش.
 - **Design patterns:** إمتى تستخدم كل pattern: الـ DI والـ singleton (والـ scopes

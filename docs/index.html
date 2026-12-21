@@ -146,7 +146,8 @@
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
   .card ul { margin: 12px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: 14px; }
   .card.wide { grid-column: span 2; }
-  /* Nine standards: three even rows on wide screens. */
+  /* The audit card spans the row; the nine standards below it make three even rows. */
+  .card.full { grid-column: 1 / -1; }
   #standards .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   /* Storyboard preview */
@@ -328,6 +329,15 @@
       <h2><span lang="en">Hard-won rules, written for agents.</span><span lang="ar">قواعد اتعلمناها بالطريقة الصعبة، مكتوبة للـ agents.</span></h2>
       <p class="sub"><span lang="en">Every rule came from a real incident or a real review finding. The agent loads only the topic it needs.</span><span lang="ar">كل قاعدة جاية من مشكلة حقيقية أو ملاحظة review حقيقية. والـ agent بيحمّل الموضوع اللي محتاجه بس.</span></p>
       <div class="grid">
+        <article class="card full">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5l2 2 3.5-3.5"/></svg></div>
+          <h3><span lang="en">Two-pass audit</span><span lang="ar">Audit على مرحلتين</span></h3>
+          <p><span lang="en">Ask for an audit and the agent first tells you the stack, how the app is exposed, what sensitive data it holds and what the tests cover. Then it works in two passes, and you approve every fix by number.</span><span lang="ar">اطلب audit والـ agent يقولك الأول الـ stack، والتطبيق مكشوف إزاي، وفيه داتا حساسة إيه، والتستات بتغطي إيه. وبعدين يشتغل على مرحلتين، وإنت بتوافق على كل تصليح بالرقم.</span></p>
+          <ul>
+            <li><span lang="en"><strong>Pass 1, report only:</strong> numbered findings for security, dependencies, duplication, cleanups and health, each with file and line, severity, confidence and the fix. No code changes.</span><span lang="ar"><strong>المرحلة الأولى، تقرير بس:</strong> findings مترقمة للأمان والـ dependencies والتكرار والتنضيف وصحة الكود، كل واحدة بالملف والسطر والخطورة ودرجة التأكد والحل. من غير أي تغيير في الكود.</span></li>
+            <li><span lang="en"><strong>Pass 2, approved fixes only:</strong> one commit per group, build and tests after each, major upgrades deferred, and leaked secrets flagged for you to rotate.</span><span lang="ar"><strong>المرحلة التانية، اللي وافقت عليه بس:</strong> commit لكل مجموعة، build وتستات بعد كل واحدة، الـ major upgrades تتأجل، والأسرار اللي اتسربت يتقالك عليها عشان تغيّرها.</span></li>
+          </ul>
+        </article>
         <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h3M8 16h6"/></svg></div>
           <h3><span lang="en">Storyboard first</span><span lang="ar">الستوري بورد الأول</span></h3>
@@ -474,7 +484,7 @@ args = [<span class="s">"-y"</span>, <span class="s">"github:abdalrhmanreda/iron
         <div class="tool"><code>ironclad_checklist(stage)</code><span><span lang="en">Before commit, before push, after deploy, data change, Flutter release…</span><span lang="ar">قبل الـ commit، قبل الـ push، بعد الـ deploy، تغيير الداتا، إصدار Flutter…</span></span></div>
         <div class="tool"><code>ironclad_storyboard_template(language)</code><span><span lang="en">The HTML template, set up for <code>en</code>, <code>ar</code> or <code>both</code>.</span><span lang="ar">قالب الـ HTML، جاهز لـ <code>en</code> أو <code>ar</code> أو <code>both</code>.</span></span></div>
         <div class="tool"><code>ironclad_search(query)</code><span><span lang="en">Every rule that mentions a word.</span><span lang="ar">كل قاعدة فيها كلمة معينة.</span></span></div>
-        <div class="tool"><code>storyboard_project · storyboard_plan · review</code><span><span lang="en">Ready-made prompts. Leave the language empty and the agent asks.</span><span lang="ar">prompts جاهزة. سيب اللغة فاضية والـ agent هيسألك.</span></span></div>
+        <div class="tool"><code>storyboard_project · storyboard_plan · review · audit</code><span><span lang="en">Ready-made prompts. <code>audit</code> runs the two-pass audit on the whole codebase. Leave the language empty and the agent asks.</span><span lang="ar">prompts جاهزة. <code>audit</code> بيعمل الـ audit على مرحلتين للمشروع كله. سيب اللغة فاضية والـ agent هيسألك.</span></span></div>
       </div>
     </div>
   </section>

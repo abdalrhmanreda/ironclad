@@ -79,7 +79,8 @@ server.registerTool(
     description:
       "Return the ironclad standards for one topic. Call it before acting on that topic: " +
       "'overview' (start here), 'storyboard', 'git-workflow', 'engineering', 'idempotency', " +
-      "'debounce-throttle', 'security', 'data-ops', 'web', 'flutter', 'checklists'.",
+      "'debounce-throttle', 'security', 'data-ops', 'design-patterns', 'web', 'flutter', " +
+      "'audit', 'checklists'.",
     inputSchema: { topic: z.enum(TOPICS).describe("Which standard to read.") },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -261,6 +262,33 @@ server.registerPrompt(
       ].join("\n"),
     );
   },
+);
+
+server.registerPrompt(
+  "audit",
+  {
+    title: "ironclad audit",
+    description: "Audit the whole codebase in two passes: numbered findings first, then fixes only for the ones I approve.",
+    argsSchema: {
+      scope: z.string().optional().describe("Optional folders or areas to cover first. Left empty, the whole repo."),
+      language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first."),
+    },
+  },
+  ({ scope, language }) =>
+    userPrompt(
+      [
+        "Follow the ironclad standards below.",
+        languageLine(language),
+        scope ? `Cover this first: ${scope}.` : "Cover the whole repository.",
+        "Audit this codebase as the audit guide says: context first, then Pass 1 with",
+        "numbered findings and no code changes. Stop after Pass 1 and wait for me to",
+        "approve findings by number before fixing anything.",
+        "",
+        references.audit,
+        "",
+        references.security,
+      ].join("\n"),
+    ),
 );
 
 await server.connect(new StdioServerTransport());

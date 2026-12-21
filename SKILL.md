@@ -1,6 +1,6 @@
 ---
 name: ironclad
-description: Engineering and security standards for building and changing software, plus a storyboard-first workflow. Use when starting work in any codebase you haven't mapped yet, when starting a new project, and before committing, pushing, deploying, migrating data or touching auth, uploads, payments or infrastructure. Covers git discipline, verification, idempotency, debouncing and rate limits, security (authz, tokens, secrets, uploads, headers, servers, backups), data operations, web backends and frontends, and Flutter apps.
+description: Engineering and security standards for building and changing software, plus a storyboard-first workflow. Use when starting work in any codebase you haven't mapped yet, when starting a new project, and before committing, pushing, deploying, migrating data or touching auth, uploads, payments or infrastructure, and when asked to audit or harden a codebase (a two-pass audit: numbered findings first, fixes only by approval). Covers git discipline, verification, idempotency, debouncing and rate limits, security (authz, tokens, secrets, uploads, headers, servers, backups), data operations, web backends and frontends, and Flutter apps.
 ---
 
 # ironclad
@@ -32,6 +32,7 @@ is right-to-left; the storyboard template handles the direction.
 | --- | --- |
 | You enter a codebase you haven't mapped yet | Build a **project storyboard** ([references/storyboard.md](references/storyboard.md)) |
 | The user starts a new project | Build a **plan storyboard** and get approval before writing code |
+| The user asks to audit, review or harden a whole codebase | Run the **two-pass audit** ([references/audit.md](references/audit.md)): numbered findings first, fixes only by approval |
 | Any code change | Engineering rules below, then [references/engineering.md](references/engineering.md) |
 | Commit, push, merge, deploy | [references/git-workflow.md](references/git-workflow.md) and [references/checklists.md](references/checklists.md) |
 | Writes that may be retried, double taps, payments, bookings | [references/idempotency.md](references/idempotency.md) |

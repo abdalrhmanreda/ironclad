@@ -112,7 +112,7 @@ test("resources list every reference and read them", async () => {
 
 test("prompts carry the standards and their arguments", async () => {
   const { prompts } = await client.listPrompts();
-  assert.deepEqual(prompts.map((p) => p.name).sort(), ["review", "storyboard_plan", "storyboard_project"]);
+  assert.deepEqual(prompts.map((p) => p.name).sort(), ["audit", "review", "storyboard_plan", "storyboard_project"]);
 
   const plan = await client.getPrompt({ name: "storyboard_plan", arguments: { idea: "A bus tracking app" } });
   assert.match(plan.messages[0].content.text, /A bus tracking app/);
@@ -126,4 +126,13 @@ test("prompts carry the standards and their arguments", async () => {
 
   const review = await client.getPrompt({ name: "review", arguments: { focus: "security" } });
   assert.match(review.messages[0].content.text, /# Security/);
+
+  // The audit stops after Pass 1 and carries the audit and security guides.
+  const audit = await client.getPrompt({ name: "audit", arguments: { scope: "src/auth" } });
+  const auditText = audit.messages[0].content.text;
+  assert.match(auditText, /# Audit/);
+  assert.match(auditText, /## Pass 1: find and report/);
+  assert.match(auditText, /# Security/);
+  assert.match(auditText, /Cover this first: src\/auth\./);
+  assert.match(auditText, /Arabic, English, or both\?/);
 });
