@@ -79,8 +79,8 @@ server.registerTool(
     description:
       "Return the ironclad standards for one topic. Call it before acting on that topic: " +
       "'overview' (start here), 'storyboard', 'git-workflow', 'engineering', 'idempotency', " +
-      "'debounce-throttle', 'security', 'data-ops', 'design-patterns', 'web', 'flutter', " +
-      "'audit', 'checklists'.",
+      "'debounce-throttle', 'security', 'data-ops', 'design-patterns', 'product-design', " +
+      "'audit', 'web', 'flutter', 'checklists'.",
     inputSchema: { topic: z.enum(TOPICS).describe("Which standard to read.") },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -244,12 +244,14 @@ server.registerPrompt(
     title: "ironclad review",
     description: "Review the current change or project against the ironclad standards.",
     argsSchema: {
-      focus: z.string().optional().describe("Optional area: security, idempotency, flutter, data-ops…"),
+      focus: z.string().optional().describe("Optional area: security, idempotency, design, data-ops, flutter…"),
       language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first."),
     },
   },
   ({ focus, language }) => {
-    const topic = focus && references[focus] ? focus : null;
+    // "design" and "ux" are what people type; the topic is product-design.
+    const wanted = ["design", "ux"].includes(focus) ? "product-design" : focus;
+    const topic = wanted && references[wanted] ? wanted : null;
     return userPrompt(
       [
         languageLine(language),
@@ -287,6 +289,35 @@ server.registerPrompt(
         references.audit,
         "",
         references.security,
+      ].join("\n"),
+    ),
+);
+
+server.registerPrompt(
+  "design_review",
+  {
+    title: "ironclad design review",
+    description:
+      "Review the product as a senior product designer: against the design if one exists, " +
+      "otherwise against what's built. Numbered findings first, fixes only by approval.",
+    argsSchema: {
+      design: z.string().optional().describe("Optional link or path to the design. Left empty, the agent looks for one."),
+      language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first."),
+    },
+  },
+  ({ design, language }) =>
+    userPrompt(
+      [
+        "Follow the ironclad standards below.",
+        languageLine(language),
+        design
+          ? `The design is here: ${design}. Review it, then check the build against it.`
+          : "Look for a design first (design files or links, mockups, a design system or tokens). " +
+            "If there is none, review what's built.",
+        "Say which mode you used and what you looked at. Report numbered findings (P1, P2…)",
+        "as the guide says, and change nothing until I approve findings by number.",
+        "",
+        references["product-design"],
       ].join("\n"),
     ),
 );

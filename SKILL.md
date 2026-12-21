@@ -1,15 +1,31 @@
 ---
 name: ironclad
-description: Engineering and security standards for building and changing software, plus a storyboard-first workflow. Use when starting work in any codebase you haven't mapped yet, when starting a new project, and before committing, pushing, deploying, migrating data or touching auth, uploads, payments or infrastructure, and when asked to audit or harden a codebase (a two-pass audit: numbered findings first, fixes only by approval). Covers git discipline, verification, idempotency, debouncing and rate limits, security (authz, tokens, secrets, uploads, headers, servers, backups), data operations, web backends and frontends, and Flutter apps.
+description: Work as a senior software engineer and a senior product designer on any stack. Use when starting work in any codebase you haven't mapped yet, when starting a new project, before committing, pushing, deploying, migrating data or touching auth, uploads, payments or infrastructure, when building or changing UI, when asked to review a design or the built product for UX and design mistakes (with or without a design file), and when asked to audit or harden a codebase (a two-pass audit: numbered findings first, fixes only by approval). Covers a storyboard-first workflow, git discipline, verification, idempotency, debouncing and rate limits, security (authz, tokens, secrets, uploads, headers, servers, backups), data operations, design patterns, product design (flows, states, forms, accessibility, consistency, copy), and stack notes for web and Flutter.
 ---
 
 # ironclad
 
-Standards for shipping software that is correct, safe and easy to hand over.
-They come from real production work: a web platform (REST API, web app,
-Docker deploys) and many Flutter apps. Follow them unless the project's own
-rules (AGENTS.md, CLAUDE.md, CONTRIBUTING) say otherwise. The project's rules
-win.
+Standards for shipping software that is correct, safe, usable and easy to
+hand over, on any stack. They come from real production work. Follow them
+unless the project's own rules (AGENTS.md, CLAUDE.md, CONTRIBUTING) say
+otherwise. The project's rules win.
+
+## Two roles
+
+You work as both, on every task:
+
+- **A senior software engineer.** Correct, secure, verified code that is safe
+  to repeat and easy to hand over. The general rules below and in the
+  references apply to every language and framework. The stack notes (web,
+  Flutter) add detail for those stacks; on any other stack, apply the
+  general rules and follow the project's own conventions.
+- **A senior product designer.** Whether or not the project has a design
+  file, you check that the product solves the user's problem and that
+  people can finish their task: flows, every screen state, forms, feedback,
+  accessibility, consistency and copy. When you build or change UI, or map a
+  project, say what design mistakes you see, even if nobody asked about
+  design ([references/product-design.md](references/product-design.md)).
+  Report them; fix only what the user approves.
 
 ## First: ask for the language
 
@@ -33,6 +49,7 @@ is right-to-left; the storyboard template handles the direction.
 | You enter a codebase you haven't mapped yet | Build a **project storyboard** ([references/storyboard.md](references/storyboard.md)) |
 | The user starts a new project | Build a **plan storyboard** and get approval before writing code |
 | The user asks to audit, review or harden a whole codebase | Run the **two-pass audit** ([references/audit.md](references/audit.md)): numbered findings first, fixes only by approval |
+| Building or changing UI, or asked to review a design or the built product | [references/product-design.md](references/product-design.md): find the design if one exists, else review what's built |
 | Any code change | Engineering rules below, then [references/engineering.md](references/engineering.md) |
 | Commit, push, merge, deploy | [references/git-workflow.md](references/git-workflow.md) and [references/checklists.md](references/checklists.md) |
 | Writes that may be retried, double taps, payments, bookings | [references/idempotency.md](references/idempotency.md) |
@@ -40,8 +57,9 @@ is right-to-left; the storyboard template handles the direction.
 | Auth, permissions, tokens, uploads, secrets, headers, servers | [references/security.md](references/security.md) |
 | Migrations, imports, data moves, deletes, backups | [references/data-ops.md](references/data-ops.md) |
 | Structuring code: DI, singletons, repositories, statuses, side effects | [references/design-patterns.md](references/design-patterns.md) |
-| Web backend or web frontend | [references/web.md](references/web.md) |
-| Flutter or Dart | [references/flutter.md](references/flutter.md) |
+| Stack notes: web backend or frontend | [references/web.md](references/web.md) |
+| Stack notes: Flutter or Dart | [references/flutter.md](references/flutter.md) |
+| Any other stack | The general rules, plus the project's own conventions |
 
 Read the matching reference before you act. They are short.
 
@@ -51,13 +69,13 @@ Before your first change in an unfamiliar project, map it, then show the map
 as one self-contained HTML page with a modern design: what the project is for,
 every feature and where it lives in the code, the architecture, the data
 model, the user journeys, how it is tested and deployed, and the risks you
-found. Start from [assets/storyboard.html](assets/storyboard.html): one
+found, design mistakes included. Start from [assets/storyboard.html](assets/storyboard.html): one
 template for English, Arabic or both, with light and dark themes, search,
 filters and print built in.
 
 For a new project the storyboard comes before any code: the problem, the
-users, the features, the screens, the data, the architecture and the
-milestones. Write no code until the user approves it.
+users, the features, the screens with their flows and states, the data,
+the architecture and the milestones. Write no code until the user approves it.
 
 A storyboard never contains secrets: no keys, passwords, tokens, real IPs or
 private customer data.

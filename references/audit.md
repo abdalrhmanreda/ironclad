@@ -47,7 +47,8 @@ touching them.
 Change no code in this pass.
 
 Number every finding by section: `S1, S2…` security, `D1…` dependencies,
-`R1…` duplication and reuse, `C1…` cleanups, `H1…` health. The user
+`R1…` duplication and reuse, `C1…` cleanups, `H1…` health, `P1…` product
+design. The user
 approves by number, so numbers never change once given.
 
 For each finding give:
@@ -125,6 +126,15 @@ This is the priority. Spend most of the effort here, against security.md.
 - Obvious performance problems: N+1 queries, unpaginated large lists.
 - Anything else risky you noticed on the way, briefly.
 
+### 6. Product design
+
+Review the product as a senior product designer, as product-design.md says:
+against the design if one exists, otherwise against what's built. Missing
+screen states, dead-end flows, accessibility blockers, inconsistent
+components and unclear copy. Mark each finding Seen or From code. For a
+product with no screen (an API, CLI or library), review its names, errors,
+help and docs instead.
+
 ### End of Pass 1
 
 Close with a short list of what you would fix first and why. Propose a
@@ -144,7 +154,10 @@ Make one commit per group, so each can be reverted on its own:
 2. **Dependencies.** Apply patch and minor updates and update the lockfile
    with the package manager, never by hand. Don't apply major upgrades: list
    each with a one-line migration note.
-3. **Cleanups.** Only the approved ones. They must not change behaviour.
+3. **Design fixes.** These change what users see or do. For each one, say
+   what changes on which screen. Flows, business copy, pricing display and
+   anything legal stay proposals until the user decides.
+4. **Cleanups.** Only the approved ones. They must not change behaviour.
 
 After each group, run the build and the tests, and report the result with
 the exact command. If something fails, stop and show the output before
@@ -166,6 +179,7 @@ Add these to the end-of-task report in SKILL.md:
 - Security issues fixed, by finding number, and what behaviour changed.
 - Secrets that still need rotating. Rotation is the user's job: say so.
 - Packages updated (old → new), and major upgrades deferred.
+- Design fixes applied, by number, and what users now see.
 - Cleanups applied, by number.
 - What you verified by running it, and what you couldn't verify.
 - Anything still waiting for the user's decision.

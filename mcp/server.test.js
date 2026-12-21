@@ -58,6 +58,7 @@ test("checklist returns one section per stage", async () => {
   assert.match(body, /^## Before commit/);
   assert.doesNotMatch(body, /## New project/);
   assert.equal((await call("ironclad_checklist", { stage: "flutter-release" })).error, false);
+  assert.match((await call("ironclad_checklist", { stage: "design-review" })).body, /^## Design review/);
 });
 
 test("storyboard template is a whole HTML page", async () => {
@@ -112,7 +113,7 @@ test("resources list every reference and read them", async () => {
 
 test("prompts carry the standards and their arguments", async () => {
   const { prompts } = await client.listPrompts();
-  assert.deepEqual(prompts.map((p) => p.name).sort(), ["audit", "review", "storyboard_plan", "storyboard_project"]);
+  assert.deepEqual(prompts.map((p) => p.name).sort(), ["audit", "design_review", "review", "storyboard_plan", "storyboard_project"]);
 
   const plan = await client.getPrompt({ name: "storyboard_plan", arguments: { idea: "A bus tracking app" } });
   assert.match(plan.messages[0].content.text, /A bus tracking app/);
@@ -135,4 +136,18 @@ test("prompts carry the standards and their arguments", async () => {
   assert.match(auditText, /# Security/);
   assert.match(auditText, /Cover this first: src\/auth\./);
   assert.match(auditText, /Arabic, English, or both\?/);
+  assert.match(auditText, /### 6\. Product design/);
+
+  // The design review looks for a design, or reviews what's built.
+  const design = await client.getPrompt({ name: "design_review", arguments: { language: "Arabic" } });
+  const designText = design.messages[0].content.text;
+  assert.match(designText, /^# Product design/m);
+  assert.match(designText, /Look for a design first/);
+  assert.match(designText, /Work in Arabic/);
+  const withDesign = await client.getPrompt({ name: "design_review", arguments: { design: "designs/app.fig" } });
+  assert.match(withDesign.messages[0].content.text, /The design is here: designs\/app\.fig\./);
+
+  // "design" as a review focus means the product-design guide.
+  const designFocus = await client.getPrompt({ name: "review", arguments: { focus: "design" } });
+  assert.match(designFocus.messages[0].content.text, /^# Product design/m);
 });

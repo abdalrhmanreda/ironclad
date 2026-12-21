@@ -50,7 +50,9 @@ the findings you will mark as checked.
 5. **Data model.** The main tables or collections, their keys, relations and
    unique constraints.
 6. **Journeys.** Sign-up, sign-in, the main task, payment if any: which part
-   talks to which, in order.
+   talks to which, in order. Note the design mistakes you meet on the way:
+   missing states, dead ends, unclear copy, accessibility gaps
+   (product-design.md). Say whether a design file exists.
 7. **Security.** How users prove who they are, how access is decided and
    where it is enforced, rate limits, uploads, secrets. If there are roles,
    the role × permission matrix, read from the code that defines it.
@@ -70,7 +72,8 @@ the findings you will mark as checked.
     outside service and what data is sent to it.
 12. **Code health** (optional). Tests per area, the largest files.
 13. **Risks.** Security gaps, missing tests, single points of failure,
-    uncommitted or stranded work, stale branches, outdated dependencies.
+    uncommitted or stranded work, stale branches, outdated dependencies,
+    and product design mistakes (rated as in product-design.md).
     No automatic daily backup of a production database is a High risk, and
     one of the things to do first.
 14. **Runbook.** The commands the repo documents for running locally,

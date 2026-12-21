@@ -3,6 +3,8 @@
 ## New project
 
 - [ ] Plan storyboard written and approved (storyboard.md)
+- [ ] Main tasks, screens, flows and every screen's states designed
+      (product-design.md)
 - [ ] Repos, stack and hosting chosen and written down
 - [ ] AGENTS.md (or CLAUDE.md) with commands, layout and rules
 - [ ] Config through environment variables with safe dev defaults, and an
@@ -67,6 +69,20 @@
 - [ ] Containers hardened, ports on localhost, SSH keys only
 - [ ] Dependencies audited, and patches applied
 - [ ] Nightly verified backups with an off-server copy
+
+## Design review
+
+- [ ] Said whether a design exists, and reviewed against it or against
+      what's built
+- [ ] Main task obvious, and every flow has a way back
+- [ ] Empty, loading, error, partial and success states on every screen
+- [ ] Forms: visible labels, inline errors, input kept, no double submit
+- [ ] Destructive actions confirmed or undoable
+- [ ] Contrast 4.5:1, touch targets 44–48, names on every control,
+      keyboard and screen reader work
+- [ ] Components, colours and spacing from the design system, not one-offs
+- [ ] Copy in the user's words, consistent, errors say what to do next
+- [ ] Small and large screens, right to left, and every theme checked
 
 ## Flutter release
 

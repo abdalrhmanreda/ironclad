@@ -1,8 +1,9 @@
 # ironclad
 
-**Engineering and security standards for AI coding agents.** One skill, also
-served as an MCP server, that makes Claude, Codex, Cursor and other agents
-work like a careful senior engineer:
+**A senior software engineer and a senior product designer for your AI
+agent, on any stack.** One skill, also served as an MCP server, that makes
+Claude, Codex, Cursor and other agents build software that is correct,
+secure, verified and usable:
 
 - **Arabic, English, or both.** The first thing the agent asks is which
   language you want. Plans, storyboards and reports follow your answer; code
@@ -16,9 +17,17 @@ work like a careful senior engineer:
   task.
 - **Verified work.** It runs what CI runs before it says "done", and reports
   failures as failures.
+- **Senior product designer.** The agent checks the product the way a
+  senior designer would. If there's a design (design files, mockups, a design
+  system), it reviews the design and checks the build against it. If there
+  isn't, it reviews what's built: flows, every screen state (empty, loading,
+  error), forms, risky actions, accessibility, consistency, copy, right to
+  left and dark mode. For APIs and CLIs it reviews names, errors and docs.
+  Findings are numbered and ranked; it fixes only what you approve.
 - **Two-pass audit.** Ask it to audit a codebase and it first tells you the
   stack, exposure, sensitive data and test coverage, then reports numbered
-  findings (security, dependencies, duplication, cleanups, health) with
+  findings (security, dependencies, duplication, cleanups, health, product
+  design) with
   severity and confidence, and changes nothing. It fixes only the findings
   you approve by number, one commit per group, running the build and tests
   after each.
@@ -36,9 +45,11 @@ work like a careful senior engineer:
 - **Design patterns.** When a pattern earns its place: DI and singletons
   (`get_it` scopes in Flutter), repositories, adapters for outside services,
   strategies, status state machines, side effects after commit.
-- **Web and Flutter.** Concrete conventions for REST backends, React/Next.js
-  frontends and Flutter apps (feature-first, Cubit, Dio, secure storage,
-  RTL-first localization, release hardening).
+- **Any stack, with stack notes.** The rules are general and apply to any
+  language or framework; on any stack the agent also follows the project's
+  own conventions. Extra notes cover REST backends, React/Next.js frontends
+  and Flutter apps (feature-first, Cubit, Dio, secure storage, RTL-first
+  localization, release hardening).
 
 **Website:** [abdalrhmanreda.github.io/ironclad](https://abdalrhmanreda.github.io/ironclad/) · [العربية](#بالعربي)
 
@@ -55,8 +66,9 @@ references/
   security.md             authz, tokens, secrets, uploads, web, servers, backups, privacy
   data-ops.md             migrations, transfers, daily backups, deletes, restores, environments
   design-patterns.md      DI and singletons (get_it), repositories, adapters, strategies, state machines
-  web.md                  web backends (Django/DRF notes) and frontends (Next.js notes)
-  flutter.md              Flutter structure, networking, security, UI, release
+  web.md                  stack notes: web backends (Django/DRF) and frontends (Next.js)
+  flutter.md              stack notes: Flutter structure, networking, security, UI, release
+  product-design.md       design review with or without a design file: flows, states, a11y, copy
   audit.md                two-pass codebase audit: numbered findings, then approved fixes
   checklists.md           new project, commit, push, deploy, data change, release
 assets/storyboard.html    storyboard template: English, Arabic (RTL) or both,
@@ -134,12 +146,12 @@ args = ["-y", "github:abdalrhmanreda/ironclad"]
 
 | Kind | Name | Use |
 | --- | --- | --- |
-| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `audit`, `flutter`… |
-| Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `after-deploy`, `data-change`, `security-review`, `flutter-release`, `end-of-task` |
+| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `product-design`, `audit`, `flutter`… |
+| Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `after-deploy`, `data-change`, `security-review`, `design-review`, `flutter-release`, `end-of-task` |
 | Tool | `ironclad_storyboard_template(language)` | The HTML template, set up for `en`, `ar` or `both` |
 | Tool | `ironclad_search(query)` | Every rule that mentions a word |
 | Resource | `ironclad://skill`, `ironclad://references/{topic}`, `ironclad://assets/storyboard.html` | The same files, for clients that read resources |
-| Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)`, `audit(scope, language)` | Ready-made starts. `review` checks the current change; `audit` runs the two-pass audit on the whole codebase. Leave `language` empty and the agent asks first |
+| Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)`, `audit(scope, language)`, `design_review(design, language)` | Ready-made starts. `review` checks the current change; `audit` runs the two-pass audit on the whole codebase; `design_review` reviews the product as a senior designer, with or without a design file. Leave `language` empty and the agent asks first |
 
 To make an agent use it on every task, add this to the project's `AGENTS.md`
 or `CLAUDE.md`:
@@ -156,6 +168,7 @@ Follow the ironclad standards. Before your first change in this repo, call
 - "I want to build a bus tracking app for schools. Storyboard it first."
 - "Review this change with ironclad, focus on security."
 - "Audit this codebase with ironclad. Report first, fix only what I approve."
+- "Review the design of this app. There's no design file, just what's built."
 - "Move these tables from staging to production without duplicates."
 
 The agent asks "Arabic, English, or both?" before it plans anything, then
@@ -187,7 +200,8 @@ or a real review finding, says *why*, and is short enough to follow.
 ## بالعربي
 
 **ironclad** هي skill للـ AI coding agents، وكمان MCP server، بتخلي Claude وCodex
-وCursor وغيرهم يشتغلوا زي senior engineer حريص:
+وCursor وغيرهم يشتغلوا زي senior software engineer وsenior product designer مع
+بعض، على أي stack:
 
 - **عربي أو إنجليزي أو الاتنين:** أول حاجة الـ agent بيسألها: عربي، إنجليزي، ولا
   الاتنين؟ وبعدها كل الخطط والستوري بورد والتقارير بلغتك، والكود يفضل بالإنجليزي.
@@ -199,16 +213,23 @@ or a real review finding, says *why*, and is short enough to follow.
 - **شغل متحقق منه:** بيشغل نفس فحوصات الـ CI قبل ما يقول خلصت.
 - **الـ Idempotency والـ Debounce والـ Rate limits**، و**الأمان** من الصلاحيات
   والـ tokens لحد السيرفر والباك أب، و**عمليات الداتا** من غير مفاجآت.
+- **Senior product designer:** بيراجع المنتج زي ديزاينر senior. لو فيه ديزاين
+  (ملفات ديزاين أو mockups أو design system)، بيراجع الديزاين نفسه ويقارن الشغل
+  بيه. ولو مفيش، بيراجع اللي اتبنى فعلًا: الـ flows، وكل حالات الشاشة (فاضية،
+  بتحمّل، error)، والفورمز، والأكشنز الخطيرة، والـ accessibility، والتناسق،
+  والكلام، والـ RTL والـ dark mode. وبيطلع الغلطات مترقمة ومرتبة، ويصلّح بس اللي
+  توافق عليه.
 - **Audit على مرحلتين:** اطلب منه يعمل audit للمشروع، فيقولك الأول الـ stack
   ومكشوف إزاي والداتا الحساسة والتستات، وبعدين يطلع findings مترقمة (أمان،
-  dependencies، تكرار، تنضيف، صحة الكود) بالخطورة ودرجة التأكد، من غير ما
+  dependencies، تكرار، تنضيف، صحة الكود، ديزاين) بالخطورة ودرجة التأكد، من غير ما
   يغيّر أي حاجة. وبيصلّح بس اللي توافق عليه بالرقم، commit لكل مجموعة، ويشغّل
   الـ build والتستات بعد كل واحدة.
 - **باك أب يومي:** لو الداتابيز مفيهاش باك أب يومي أوتوماتيك، الـ agent بيقولك
   ويعرض يعمله، عشان ما يتنسيش.
 - **Design patterns:** إمتى تستخدم كل pattern: الـ DI والـ singleton (والـ scopes
   في `get_it` في Flutter)، الـ repository، الـ adapter، الـ strategy، والـ state machine.
-- قواعد عملية للـ **Web** وللـ **Flutter**.
+- **أي stack:** القواعد عامة وتنفع لأي لغة أو framework، ومعاها ملاحظات زيادة
+  للـ **Web** وللـ **Flutter**.
 
 **التسطيب كـ skill في Claude Code:**
 
