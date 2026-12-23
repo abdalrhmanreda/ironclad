@@ -1,5 +1,8 @@
 # Security
 
+How to build each part safely. To check a finished app before launch, run the
+twenty checks in launch-audit.md.
+
 ## Authorization
 
 - **The server decides; the client only renders.** Hiding a button is UX.
@@ -15,6 +18,10 @@
 - **Scope every object.** Load records through the current user's or
   tenant's scope (`Order.objects.filter(owner=user).get(pk=pk)`), so another
   user's id returns 404, not their data. Tenants never see each other's rows.
+- **A database that clients reach directly denies by default.** Every table
+  or collection has its own read and write rules (row-level security,
+  security rules), kept in the repo and tested. A service-role or admin key
+  skips those rules, so it stays on the server.
 - Changes to security-sensitive things (roles, permissions, payouts, account
   status) write an audit record **inside the same transaction**.
 
@@ -30,6 +37,8 @@
   Non-secret settings in plain preferences.
 - Short-lived access tokens. Rotate the refresh token on every use, and
   blacklist the old one. Revoke tokens on sign-out and password change.
+- Server sessions get a new id at sign-in, so an id planted before it is
+  worthless, and an idle and an absolute expiry.
 - One refresh at a time (single flight). On a final 401: sign out once, clear
   the session, and send the user to sign-in.
 - Hash passwords with the framework's slow hasher. Enforce a minimum length,
@@ -55,6 +64,29 @@
 - `.gitignore`: `.env*` (except `.env.example`), `key.properties`, `*.jks`,
   `*.keystore`, `*.p8`, `*.p12`, service-account JSON, and secrets folders.
 - If a secret leaks: rotate it first, then clean history.
+
+## Input and queries
+
+- Never join user input into a query. Use parameters or the ORM's safe API,
+  in raw queries, search and filters too. Sort and column names can't be
+  parameters, so take them from an allow-list.
+- Check types before a NoSQL filter: an object sent in place of a string can
+  carry an operator that matches every record.
+- **Create and update endpoints accept an allow-list of fields.** Never pass
+  the whole request body to a model, or a user can send `role`, `is_paid` or
+  `balance` and have it saved.
+
+## Money and webhooks
+
+- **The server computes every price, discount and total** from the database.
+  The client sends item ids and quantities, nothing else, and quantities are
+  whole, positive and within limits.
+- An order becomes paid only from a verified provider event or a server-side
+  lookup, never because the app or a redirect says so. Match the amount and
+  currency to the order.
+- Verify a webhook's signature over the raw body before parsing or doing
+  anything. Refuse old timestamps, and store the event id so a replay does
+  nothing (idempotency.md).
 
 ## Uploads and files
 
@@ -91,6 +123,21 @@
 - CORS lists exact origins, never `*` with credentials.
 - Debug mode is off by default, and the app refuses to start in production
   without its secret key.
+
+## AI features
+
+- User text, fetched pages, files and tool results are data for the model,
+  never instructions. The model can still be fooled, so the limits that
+  matter live in your code, not in the prompt.
+- Assume users can read the system prompt: no keys, and nobody else's data.
+- Filter what the model receives by the current user's access before the
+  call. Don't ask the model to keep a secret.
+- Treat model output as untrusted input: validate it against a schema,
+  escape it before display, and never run it as SQL, shell or HTML.
+- Agents get the fewest tools that do the job, and each tool checks the
+  current user's permissions itself. Payments, deletes, refunds and outgoing
+  messages wait for a person's yes. Limit steps and spending, and log every
+  tool call.
 
 ## Servers and containers
 

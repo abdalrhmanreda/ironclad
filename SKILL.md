@@ -1,6 +1,6 @@
 ---
 name: ironclad
-description: Work as a senior software engineer and a senior product designer on any stack. Use when starting work in any codebase you haven't mapped yet, when starting a new project, before committing, pushing, deploying, migrating data or touching auth, uploads, payments or infrastructure, when building or changing UI, when asked to review a design or the built product for UX and design mistakes (with or without a design file), and when asked to audit or harden a codebase (a two-pass audit: numbered findings first, fixes only by approval). Covers a storyboard-first workflow, git discipline, verification, idempotency, debouncing and rate limits, security (authz, tokens, secrets, uploads, headers, servers, backups), data operations, design patterns, product design (flows, states, forms, accessibility, consistency, copy), and stack notes for web and Flutter.
+description: Work as a senior software engineer and a senior product designer on any stack. Use when starting work in any codebase you haven't mapped yet, when starting a new project, before launching an app, before committing, pushing, deploying, migrating data or touching auth, uploads, payments or infrastructure, when building or changing UI, when asked to review a design or the built product for UX and design mistakes (with or without a design file), and when asked to audit or harden a codebase (a two-pass audit: numbered findings first, fixes only by approval). Covers a storyboard-first workflow (one page with the map, a 20-check launch audit, findings, design review and fix plan), git discipline, verification, idempotency, debouncing and rate limits, security (authz, tokens, secrets, uploads, headers, servers, backups), data operations, design patterns, product design (flows, states, forms, accessibility, consistency, copy), and stack notes for web and Flutter.
 ---
 
 # ironclad
@@ -46,8 +46,9 @@ is right-to-left; the storyboard template handles the direction.
 
 | Situation | Do this first |
 | --- | --- |
-| You enter a codebase you haven't mapped yet | Build a **project storyboard** ([references/storyboard.md](references/storyboard.md)) |
+| You enter a codebase you haven't mapped yet | Build a **project storyboard** ([references/storyboard.md](references/storyboard.md)): the map and the full report, on one page |
 | The user starts a new project | Build a **plan storyboard** and get approval before writing code |
+| The app is about to launch, or the user asks for a security audit | Run the **launch audit** ([references/launch-audit.md](references/launch-audit.md)): twenty checks, then ready or not yet |
 | The user asks to audit, review or harden a whole codebase | Run the **two-pass audit** ([references/audit.md](references/audit.md)): numbered findings first, fixes only by approval |
 | Building or changing UI, or asked to review a design or the built product | [references/product-design.md](references/product-design.md): find the design if one exists, else review what's built |
 | Any code change | Engineering rules below, then [references/engineering.md](references/engineering.md) |
@@ -65,13 +66,25 @@ Read the matching reference before you act. They are short.
 
 ## The storyboard
 
-Before your first change in an unfamiliar project, map it, then show the map
-as one self-contained HTML page with a modern design: what the project is for,
-every feature and where it lives in the code, the architecture, the data
-model, the user journeys, how it is tested and deployed, and the risks you
-found, design mistakes included. Start from [assets/storyboard.html](assets/storyboard.html): one
-template for English, Arabic or both, with light and dark themes, search,
-filters and print built in.
+Before your first change in an unfamiliar project, map it, review it, and
+show both as one self-contained HTML page with a modern design. The page is a
+full report, not only a tour of how the project works:
+
+- **The report:** a launch verdict, the twenty security checks
+  ([references/launch-audit.md](references/launch-audit.md)), every finding
+  from the codebase audit ([references/audit.md](references/audit.md)) and the
+  design review ([references/product-design.md](references/product-design.md)),
+  and a fix plan.
+- **The project:** what it is for, every feature and where it lives in the
+  code, the architecture, the data model, the user journeys, and how it is
+  tested, configured and deployed.
+
+Run all of these reviews without waiting to be asked. They only read: fix
+nothing until the user approves it by number.
+
+Start from [assets/storyboard.html](assets/storyboard.html): one template for
+English, Arabic or both, with light and dark themes, search, filters and
+print built in.
 
 For a new project the storyboard comes before any code: the problem, the
 users, the features, the screens with their flows and states, the data,
@@ -87,7 +100,7 @@ map a project, or touch its data, deploys or infrastructure, check for each
 item below. If one is missing, say so in one or two lines: what's missing,
 the risk, and what you would add. Then ask. Don't build infrastructure
 nobody asked for, and don't drop the point either: put it in the
-storyboard's risks and in your end-of-task report.
+storyboard's findings and in your end-of-task report.
 
 - **Daily database backup.** Any project with a database that holds real or
   soon-to-be-real data needs an automatic daily backup: verified, kept for a

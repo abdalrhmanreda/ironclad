@@ -25,6 +25,9 @@ the ironclad standards themselves (SKILL.md).
   the MCP server. Renaming one renames a stage, so update the README table.
 - A new reference file becomes a topic automatically. Add it to the table in
   SKILL.md and the README.
+- The twenty checks in `references/launch-audit.md` keep their numbers. Their
+  names also appear in the storyboard template's rows; `npm test` fails when
+  the two differ.
 - The storyboard template stays self-contained: no external fonts, scripts or
   images.
 

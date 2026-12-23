@@ -161,10 +161,14 @@
   .preview .pv-eyebrow { color: #2f6bff; font-size: 12px; font-weight: 700; }
   .preview .pv-h { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; margin: 4px 0 18px; line-height: 1.05; }
   html[lang="ar"] .preview .pv-h { font-family: var(--font-ar); font-size: 30px; letter-spacing: 0; }
-  .pv-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-block-end: 14px; }
-  .pv-stats div { background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 2px rgb(16 24 40 / 0.04); }
-  .pv-stats b { display: block; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
-  .pv-stats small { color: #596070; }
+  .pv-verdict { background: linear-gradient(160deg, rgb(209 47 47 / 0.08), transparent 60%), #fff; border: 1px solid rgb(209 47 47 / 0.3); border-radius: 14px; padding: 18px; margin-block-end: 10px; font-size: 13px; color: #596070; }
+  .pv-verdict > strong { display: block; font-size: 24px; font-weight: 780; letter-spacing: -0.025em; line-height: 1.3; color: #d12f2f; }
+  html[lang="ar"] .pv-verdict > strong { letter-spacing: 0; }
+  .pv-strip { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; margin-block: 14px 10px; }
+  .pv-strip span { display: grid; justify-items: center; padding: 5px 0; border-radius: 7px; font: 600 10px/1.4 var(--mono); }
+  .pv-strip b { font-size: 13px; }
+  .pv-strip .p { color: #12805c; background: rgb(18 128 92 / 0.09); } .pv-strip .w { color: #b26a00; background: rgb(178 106 0 / 0.1); }
+  .pv-strip .f { color: #d12f2f; background: rgb(209 47 47 / 0.08); } .pv-strip .q { color: #2f6bff; background: rgb(47 107 255 / 0.09); } .pv-strip .n { color: #596070; background: #f0f2f5; }
   .pv-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
   .pv-box { background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 14px; font-size: 13px; color: #596070; box-shadow: 0 1px 2px rgb(16 24 40 / 0.04); }
   .pv-box strong { display: block; color: #15171c; font-size: 14px; margin-block-end: 6px; }
@@ -216,7 +220,7 @@
     #standards .grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
     .links { display: none; }
     .lang { margin-inline-start: auto; }
-    .pv-stats { grid-template-columns: repeat(2, 1fr); }
+    .pv-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .pv-row { grid-template-columns: 1fr; }
     .tool { grid-template-columns: 1fr; gap: 2px; }
   }
@@ -304,7 +308,7 @@
         <p class="sub"><span lang="en">The first thing the agent does is ask which language you want. Every plan, storyboard and report after that is in your language. Code stays in English.</span><span lang="ar">أول حاجة الـ agent بيعملها إنه يسألك عايز أنهي لغة. كل خطة وستوري بورد وتقرير بعد كده بلغتك، والكود يفضل بالإنجليزي.</span></p>
         <ol class="steps">
           <li><span class="n">1</span><div><h3><span lang="en">Language</span><span lang="ar">اللغة</span></h3><p><span lang="en">Arabic, English, or both? Asked once, remembered for the whole conversation.</span><span lang="ar">عربي، إنجليزي، ولا الاتنين؟ بيسأل مرة واحدة ويفتكر طول المحادثة.</span></p></div></li>
-          <li><span class="n">2</span><div><h3><span lang="en">Storyboard</span><span lang="ar">الستوري بورد</span></h3><p><span lang="en">A modern HTML page of every feature, the architecture, data, journeys and risks. For a new project, the plan comes before any code.</span><span lang="ar">صفحة HTML حديثة فيها كل ميزة والمعمارية والداتا والرحلات والمخاطر. ولو مشروع جديد، الخطة قبل أي كود.</span></p></div></li>
+          <li><span class="n">2</span><div><h3><span lang="en">Storyboard</span><span lang="ar">الستوري بورد</span></h3><p><span lang="en">One HTML page: is it ready to launch, what's wrong and how to fix it, then every feature, the architecture and the data. For a new project, the plan comes before any code.</span><span lang="ar">صفحة HTML واحدة: جاهز للإطلاق ولا لأ، إيه الغلط وحله إيه، وبعدها كل ميزة والمعمارية والداتا. ولو مشروع جديد، الخطة قبل أي كود.</span></p></div></li>
           <li><span class="n">3</span><div><h3><span lang="en">Build to standard</span><span lang="ar">بناء على المعايير</span></h3><p><span lang="en">Permissions, idempotency, debounce, rate limits, secrets, migrations: the rules for the topic at hand.</span><span lang="ar">الصلاحيات، الـ idempotency، الـ debounce، الـ rate limits، الأسرار، الـ migrations: قواعد الموضوع اللي شغال فيه.</span></p></div></li>
           <li><span class="n">4</span><div><h3><span lang="en">Prove it</span><span lang="ar">يثبت</span></h3><p><span lang="en">Runs what CI runs, then reports what changed, what was verified, and where every commit is.</span><span lang="ar">يشغل اللي الـ CI بيشغله، ويقولك إيه اللي اتغير، إيه اللي اتأكد منه، وكل commit فين.</span></p></div></li>
         </ol>
@@ -338,10 +342,19 @@
             <li><span lang="en"><strong>Pass 2, approved fixes only:</strong> one commit per group, build and tests after each, major upgrades deferred, and leaked secrets flagged for you to rotate.</span><span lang="ar"><strong>المرحلة التانية، اللي وافقت عليه بس:</strong> commit لكل مجموعة، build وتستات بعد كل واحدة، الـ major upgrades تتأجل، والأسرار اللي اتسربت يتقالك عليها عشان تغيّرها.</span></li>
           </ul>
         </article>
+        <article class="card full">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg></div>
+          <h3><span lang="en">Launch audit</span><span lang="ar">فحص الإطلاق</span></h3>
+          <p><span lang="en">Twenty security checks before real users arrive, each with a status and the evidence behind it. What the agent can't see is "need info", never a pass.</span><span lang="ar">عشرين فحص أمان قبل ما المستخدمين يدخلوا، كل واحد بحالته والدليل عليها. واللي الـ agent مش شايفه يبقى "محتاج معلومة"، وعمره ما يتحسب سليم.</span></p>
+          <ul>
+            <li><span lang="en"><strong>What it covers:</strong> sign-in, secrets, database rules, injection, prices, access control, IDOR, sessions, webhooks, uploads, storage, prompt injection, AI agents, and secrets left in git history.</span><span lang="ar"><strong>بيغطي إيه:</strong> تسجيل الدخول، الأسرار، قواعد الداتابيز، الـ injection، الأسعار، الصلاحيات، الـ IDOR، الـ sessions، الـ webhooks، رفع الملفات، التخزين، الـ prompt injection، الـ AI agents، والأسرار اللي في تاريخ git.</span></li>
+            <li><span lang="en"><strong>How it ends:</strong> ready to launch, or not yet, with exactly what to fix first.</span><span lang="ar"><strong>بيخلص بإيه:</strong> جاهز للإطلاق، أو لسه، وإيه اللي يتصلح الأول بالظبط.</span></li>
+          </ul>
+        </article>
         <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h3M8 16h6"/></svg></div>
           <h3><span lang="en">Storyboard first</span><span lang="ar">الستوري بورد الأول</span></h3>
-          <p><span lang="en">On an unfamiliar codebase the agent maps it from the code, not guesses, and hands you one self-contained page with paths cited. On a new idea it plans screens, data, security and milestones, then waits for your yes.</span><span lang="ar">في مشروع جديد عليه، الـ agent بيفهمه من الكود مش بالتخمين، ويسلمك صفحة واحدة فيها مسارات الملفات. ولو فكرة جديدة، يخطط الشاشات والداتا والأمان والمراحل، ويستنى موافقتك.</span></p>
+          <p><span lang="en">On an unfamiliar codebase the agent maps and reviews it from the code, not guesses, and hands you one self-contained report with paths cited. On a new idea it plans screens, data, security and milestones, then waits for your yes.</span><span lang="ar">في مشروع جديد عليه، الـ agent بيفهمه ويراجعه من الكود مش بالتخمين، ويسلمك تقرير كامل في صفحة واحدة بمسارات الملفات. ولو فكرة جديدة، يخطط الشاشات والداتا والأمان والمراحل، ويستنى موافقتك.</span></p>
         </article>
         <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/><circle cx="15" cy="15" r="2"/></svg></div>
@@ -390,33 +403,33 @@
   <section id="storyboard">
     <div class="wrap">
       <div class="kicker"><span lang="en">The storyboard</span><span lang="ar">الستوري بورد</span></div>
-      <h2><span lang="en">See the whole project on one page.</span><span lang="ar">شوف المشروع كله في صفحة واحدة.</span></h2>
+      <h2><span lang="en">The whole project, and what's wrong with it, on one page.</span><span lang="ar">المشروع كله، وإيه الغلط فيه، في صفحة واحدة.</span></h2>
       <p class="sub"><span lang="en">Self-contained HTML and CSS, light and dark, printable, and right to left in Arabic. No external fonts or scripts, and never a secret.</span><span lang="ar">HTML وCSS في ملف واحد، فاتح وغامق، ينفع يتطبع، ومن اليمين للشمال بالعربي. من غير خطوط أو سكريبتات خارجية، ومن غير أي أسرار.</span></p>
 
       <div class="preview" aria-label="Storyboard preview">
         <div lang="en">
-          <div class="pv-nav"><span>At a glance</span><span>Features</span><span>Architecture</span><span>Data</span><span>Security</span><span>Risks</span><span>Milestones</span></div>
-          <div class="pv-eyebrow">Plan storyboard</div>
+          <div class="pv-nav"><span>Summary</span><span>Launch audit</span><span>Findings</span><span>Design review</span><span>Fix plan</span><span>Features</span><span>Architecture</span><span>Data model</span></div>
+          <div class="pv-eyebrow">Project storyboard</div>
           <div class="pv-h">School bus tracker</div>
-          <div class="pv-stats"><div><b>3</b><small>Apps</small></div><div><b>14</b><small>Features</small></div><div><b>9</b><small>Entities</small></div><div><b>4</b><small>Milestones</small></div></div>
+          <div class="pv-verdict"><strong>Not ready to launch yet</strong>Fix S1, S2 and S3 first, and show the database rules.<div class="pv-strip" aria-hidden="true"><span class="p">01<b>✓</b></span><span class="f">02<b>✕</b></span><span class="q">03<b>?</b></span><span class="p">04<b>✓</b></span><span class="w">05<b>!</b></span><span class="p">06<b>✓</b></span><span class="f">07<b>✕</b></span><span class="w">08<b>!</b></span><span class="p">09<b>✓</b></span><span class="n">10<b>–</b></span><span class="p">11<b>✓</b></span><span class="p">12<b>✓</b></span><span class="f">13<b>✕</b></span><span class="w">14<b>!</b></span><span class="q">15<b>?</b></span><span class="n">16<b>–</b></span><span class="n">17<b>–</b></span><span class="p">18<b>✓</b></span><span class="p">19<b>✓</b></span><span class="q">20<b>?</b></span></div>8 pass · 3 partial · 3 fail · 3 need info · 3 not applicable</div>
           <div class="pv-row">
             <div class="pv-box"><strong>Architecture</strong><div class="pv-arch"><span>Parent app</span><i>→</i><span>Proxy</span><i>→</i><span class="api">API</span><i>→</i><span>DB</span></div></div>
-            <div class="pv-box"><strong>Risks</strong><span class="sev h">High</span>Live location is personal data<br><span class="sev m">Medium</span>GPS drains driver battery</div>
+            <div class="pv-box"><strong>Findings</strong><span class="sev h">Critical</span>S1 · Any parent can open any bus by its id<br><span class="sev m">Medium</span>P2 · No empty state before the first trip</div>
           </div>
         </div>
         <div lang="ar" dir="rtl">
-          <div class="pv-nav"><span>نظرة سريعة</span><span>المميزات</span><span>المعمارية</span><span>البيانات</span><span>الأمان</span><span>المخاطر</span><span>المراحل</span></div>
-          <div class="pv-eyebrow">ستوري بورد خطة</div>
+          <div class="pv-nav"><span>الملخص</span><span>فحص الإطلاق</span><span>الملاحظات</span><span>مراجعة الديزاين</span><span>خطة الإصلاح</span><span>المميزات</span><span>المعمارية</span><span>نموذج البيانات</span></div>
+          <div class="pv-eyebrow">ستوري بورد مشروع</div>
           <div class="pv-h">متتبع أتوبيس المدرسة</div>
-          <div class="pv-stats"><div><b>3</b><small>تطبيقات</small></div><div><b>14</b><small>ميزة</small></div><div><b>9</b><small>كيانات</small></div><div><b>4</b><small>مراحل</small></div></div>
+          <div class="pv-verdict"><strong>لسه مش جاهز للإطلاق</strong>صلّح S1 وS2 وS3 الأول، وورّيني قواعد الداتابيز.<div class="pv-strip" aria-hidden="true"><span class="p">01<b>✓</b></span><span class="f">02<b>✕</b></span><span class="q">03<b>?</b></span><span class="p">04<b>✓</b></span><span class="w">05<b>!</b></span><span class="p">06<b>✓</b></span><span class="f">07<b>✕</b></span><span class="w">08<b>!</b></span><span class="p">09<b>✓</b></span><span class="n">10<b>–</b></span><span class="p">11<b>✓</b></span><span class="p">12<b>✓</b></span><span class="f">13<b>✕</b></span><span class="w">14<b>!</b></span><span class="q">15<b>?</b></span><span class="n">16<b>–</b></span><span class="n">17<b>–</b></span><span class="p">18<b>✓</b></span><span class="p">19<b>✓</b></span><span class="q">20<b>?</b></span></div>8 سليم · 3 ناقص · 3 فشل · 3 محتاج معلومة · 3 لا ينطبق</div>
           <div class="pv-row">
             <div class="pv-box"><strong>المعمارية</strong><div class="pv-arch"><span>Parent app</span><i>→</i><span>Proxy</span><i>→</i><span class="api">API</span><i>→</i><span>DB</span></div></div>
-            <div class="pv-box"><strong>المخاطر</strong><span class="sev h">عالية</span>الموقع المباشر بيانات شخصية<br><span class="sev m">متوسطة</span>الـ GPS بيستهلك بطارية السواق</div>
+            <div class="pv-box"><strong>الملاحظات</strong><span class="sev h">حرجة</span>S1 · أي ولي أمر يقدر يفتح أي أتوبيس بالـ id<br><span class="sev m">متوسطة</span>P2 · مفيش حالة فاضية قبل أول رحلة</div>
           </div>
         </div>
       </div>
       <div class="pv-cap">
-        <span><span lang="en">One template for English, Arabic or both: light and dark themes, search, filters, a traceable architecture diagram and print.</span><span lang="ar">قالب واحد للعربي والإنجليزي والاتنين: ثيم فاتح وغامق، بحث، فلاتر، رسمة معمارية تفاعلية، وطباعة.</span></span>
+        <span><span lang="en">One template for English, Arabic or both: the launch verdict, twenty checks, findings and a fix plan you approve by ticking, then the map of the project. Light and dark, search, filters and print.</span><span lang="ar">قالب واحد للعربي والإنجليزي والاتنين: جاهز للإطلاق ولا لأ، عشرين فحص، الملاحظات، وخطة إصلاح بتوافق عليها بعلامة، وبعدها خريطة المشروع. فاتح وغامق، وبحث وفلاتر وطباعة.</span></span>
         <span><a href="https://github.com/abdalrhmanreda/ironclad/blob/main/assets/storyboard.html">storyboard.html</a></span>
       </div>
     </div>
@@ -481,10 +494,10 @@ args = [<span class="s">"-y"</span>, <span class="s">"github:abdalrhmanreda/iron
 
       <div class="tools">
         <div class="tool"><code>ironclad_guide(topic)</code><span><span lang="en">The standards for one topic: overview, storyboard, security, flutter…</span><span lang="ar">معايير موضوع واحد: overview، storyboard، security، flutter…</span></span></div>
-        <div class="tool"><code>ironclad_checklist(stage)</code><span><span lang="en">Before commit, before push, after deploy, data change, design review, Flutter release…</span><span lang="ar">قبل الـ commit، قبل الـ push، بعد الـ deploy، تغيير الداتا، مراجعة الديزاين، إصدار Flutter…</span></span></div>
+        <div class="tool"><code>ironclad_checklist(stage)</code><span><span lang="en">Before commit, before push, before launch, after deploy, data change, design review, Flutter release…</span><span lang="ar">قبل الـ commit، قبل الـ push، قبل الإطلاق، بعد الـ deploy، تغيير الداتا، مراجعة الديزاين، إصدار Flutter…</span></span></div>
         <div class="tool"><code>ironclad_storyboard_template(language)</code><span><span lang="en">The HTML template, set up for <code>en</code>, <code>ar</code> or <code>both</code>.</span><span lang="ar">قالب الـ HTML، جاهز لـ <code>en</code> أو <code>ar</code> أو <code>both</code>.</span></span></div>
         <div class="tool"><code>ironclad_search(query)</code><span><span lang="en">Every rule that mentions a word.</span><span lang="ar">كل قاعدة فيها كلمة معينة.</span></span></div>
-        <div class="tool"><code>storyboard_project · storyboard_plan · review · audit · design_review</code><span><span lang="en">Ready-made prompts. <code>audit</code> runs the two-pass audit on the whole codebase; <code>design_review</code> reviews the product as a senior designer. Leave the language empty and the agent asks.</span><span lang="ar">prompts جاهزة. <code>audit</code> بيعمل الـ audit على مرحلتين للمشروع كله، و<code>design_review</code> بيراجع المنتج زي ديزاينر senior. سيب اللغة فاضية والـ agent هيسألك.</span></span></div>
+        <div class="tool"><code>storyboard_project · storyboard_plan · review · audit · launch_audit · design_review</code><span><span lang="en">Ready-made prompts. <code>audit</code> runs the two-pass audit on the whole codebase; <code>launch_audit</code> runs the twenty checks and gives a verdict; <code>design_review</code> reviews the product as a senior designer. Leave the language empty and the agent asks.</span><span lang="ar">prompts جاهزة. <code>audit</code> بيعمل الـ audit على مرحلتين للمشروع كله، و<code>launch_audit</code> بيعمل العشرين فحص ويقولك جاهز ولا لأ، و<code>design_review</code> بيراجع المنتج زي ديزاينر senior. سيب اللغة فاضية والـ agent هيسألك.</span></span></div>
       </div>
     </div>
   </section>

@@ -1,9 +1,14 @@
 # Storyboards
 
-A storyboard is one HTML page that explains a project to the person you work
-for: what it does, how it is built, how it runs, and where the risks are.
-Build one when you enter a codebase you haven't mapped, and before any code in
-a new project.
+A storyboard is one HTML page that gives the person you work for the full
+picture of a project. For an existing codebase it has two parts:
+
+- **The report:** what state it is in. The launch verdict, the twenty
+  security checks, every finding, the design review and the fix plan.
+- **The project:** what it does, how it is built and how it runs.
+
+A map with no report is unfinished. Build one when you enter a codebase you
+haven't mapped, and before any code in a new project.
 
 ## Language
 
@@ -31,9 +36,10 @@ as they are, left to right.
 | --- | --- | --- |
 | When | First time in an existing codebase | A new project, before any code |
 | Source | The code, configs, docs, git history | The user's idea and your questions |
-| Ends with | Risks you found, then next steps | Open questions, then milestones and a request for approval |
+| Report part | All of it | Risks only. The code doesn't exist yet, so there is nothing to check |
+| Ends with | The verdict, and a fix plan the user approves by number | Open questions, then milestones and a request for approval |
 
-## Gather before you draw (project storyboard)
+## Gather the map (project storyboard)
 
 Read, don't guess. For each item, note the file paths you got it from. On a
 large codebase, map each repo in parallel if you can, then re-check yourself
@@ -52,7 +58,7 @@ the findings you will mark as checked.
 6. **Journeys.** Sign-up, sign-in, the main task, payment if any: which part
    talks to which, in order. Note the design mistakes you meet on the way:
    missing states, dead ends, unclear copy, accessibility gaps
-   (product-design.md). Say whether a design file exists.
+   (product-design.md).
 7. **Security.** How users prove who they are, how access is decided and
    where it is enforced, rate limits, uploads, secrets. If there are roles,
    the role × permission matrix, read from the code that defines it.
@@ -70,23 +76,41 @@ the findings you will mark as checked.
 11. **Configuration.** Every environment variable by name: required or not,
     which repo reads it, what it controls. Never the value. Then every
     outside service and what data is sent to it.
-12. **Code health** (optional). Tests per area, the largest files.
-13. **Risks.** Security gaps, missing tests, single points of failure,
-    uncommitted or stranded work, stale branches, outdated dependencies,
-    and product design mistakes (rated as in product-design.md).
-    No automatic daily backup of a production database is a High risk, and
-    one of the things to do first.
-14. **Runbook.** The commands the repo documents for running locally,
+12. **Code health.** Tests per area, the largest files.
+13. **Runbook.** The commands the repo documents for running locally,
     testing, deploying, rolling back and restoring a backup.
-15. **Glossary.** The project's own domain words and the table or file each
+14. **Glossary.** The project's own domain words and the table or file each
     maps to.
+
+## Run the reports (project storyboard)
+
+With the map in hand, run every review below without waiting to be asked.
+They only read: change no code, whatever you find.
+
+1. **Launch audit.** The twenty checks in launch-audit.md, each with a status
+   and evidence.
+2. **Codebase audit.** Pass 1 of audit.md: security beyond the twenty,
+   dependencies, duplication, cleanups and health. Health includes missing
+   tests, single points of failure, uncommitted or stranded work, and stale
+   branches. No automatic daily backup of a production database is a High
+   finding, and one of the things to do first.
+3. **Design review.** product-design.md: against the design if one exists,
+   otherwise against what's built. Say which, and whether you saw the
+   screens or only read the code.
+
+Number the findings `S`, `D`, `R`, `C`, `H` and `P` as audit.md says, and use
+the same numbers in the chat, the page and later commits. If a review
+couldn't run, or you skipped part of the codebase, say so on the page.
+
+## Plan storyboards
 
 For a plan storyboard, ask the user only what you can't sensibly assume: who
 it is for, the must-have features, the platforms, and any hard constraints
 (deadline, budget, hosting, compliance). Propose the rest and mark it as a
-proposal. Sections that describe running code (API inventory, git health,
-configuration, code health, runbook) become the planned version or are
-dropped.
+proposal. Sections that describe running code (launch audit, design review,
+fix plan, API inventory, git health, configuration, code health, runbook)
+become the planned version or are dropped. The security model then says how
+the design will pass each of the twenty checks that applies.
 
 ## Evidence rules
 
@@ -97,12 +121,13 @@ claim points to a file, a command, or a count you ran.
   reachable but marked experimental or behind a flag. Partial: one side
   exists without the other (an API with no screen, a setting nothing reads).
   Unused: no route, import or caller reaches it.
-- **Checked mark (✓) on a risk.** Only when you read the code that proves it
-  yourself while drawing the page. A finding from a subagent, a tool or a
-  doc stays unmarked until you have.
-- **Severity.** High: an attacker or a routine mistake can expose data,
-  take over access, lose data or take production down. Medium: weakens a
-  defence, or fails in a way someone will notice. Low: hygiene and drift.
+- **Check status.** Pass, Partial, Fail, Not applicable or Need info, as
+  launch-audit.md defines them. No Pass without a file or setting to cite.
+- **Checked mark (✓) on a finding.** This is audit.md's "Confirmed": only
+  when you read the code that proves it yourself while drawing the page. A
+  finding from a subagent, a tool or a doc stays unmarked until you have.
+- **Severity.** Critical, High, Medium or Low, as audit.md defines them
+  (product-design.md for design findings).
 - **Area scores (1–5).** Score from what you found, and write the reason
   next to it.
 
@@ -111,10 +136,10 @@ claim points to a file, a command, or a count you ran.
   | 5 | Nothing above Low found, and the area has automated checks |
   | 4 | Medium findings only, checks exist |
   | 3 | One High finding, or important checks are missing |
-  | 2 | Several High findings |
+  | 2 | A Critical finding, or several High ones |
   | 1 | Broken or absent |
 
-- **Evidence snippets** under a risk: two or three lines of code that show
+- **Evidence snippets** under a finding: two or three lines of code that show
   the problem. Never a secret, a host, a real IP or personal data, even if
   that is what the code contains: describe it instead.
 
@@ -125,30 +150,49 @@ only when there is nothing true to put in it.
 
 1. **Hero** (core): name, purpose, stack, then kind, repos, revision
    (branch@commit), date and size as stat tiles.
-2. **Summary** (core): a two-sentence verdict, area scores, and the three
-   things to do first.
-3. **Features** (core): a register grouped by area, each row with its repo
+2. **Summary** (core): the launch verdict with the twenty checks at a glance,
+   a two-sentence verdict on the project, area scores, and the three things
+   to do first.
+
+The report (project storyboards):
+
+3. **Launch audit** (core): the twenty checks, each with status, severity,
+   evidence and a one-line note that links to its finding.
+4. **Findings** (core, plan storyboards too): everything found, worst first,
+   each with its number, severity, location, what could happen, evidence,
+   fix, and how to check the fix. Filters by severity and kind.
+5. **Design review** (core, unless the product has no screen): which mode,
+   every screen against its states, and notes on accessibility, consistency,
+   copy, and languages and themes.
+6. **Fix plan** (core): every finding worth fixing, in order, with its size
+   and whether it blocks the launch. The user ticks the ones they approve
+   and the page writes the reply.
+
+The project:
+
+7. **Features** (core): a register grouped by area, each row with its repo
    colour, paths and status. Repo and status filters.
-4. **Architecture** (core): lanes for clients, edge, application, data and
+8. **Architecture** (core): lanes for clients, edge, application, data and
    external services. Every node has `data-id`, every line `data-from` and
    `data-to`, so pointing at a box traces its connections. Dashed lines are
    scheduled or asynchronous.
-5. **Data model** (core): groups of tables with keys and relations.
-6. **Journeys** (core): sequence diagrams, one per journey.
-7. **Security** (core): identity, access, limits, files and secrets, and
-   the permission matrix if there are roles.
-8. **API inventory** (optional): grouped by area, with method, path, who
-   and limit.
-9. **Delivery and operations** (core): pipeline, environments, backups,
-   scheduled jobs on a 24-hour clock, git health.
-10. **Configuration** (core): environment variables by name, and data that
+9. **Data model** (core): groups of tables with keys and relations.
+10. **Journeys** (core): sequence diagrams, one per journey.
+11. **Security model** (core): identity, access, limits, files and secrets,
+    and the permission matrix if there are roles. How it is built; the launch
+    audit says how well.
+12. **API inventory** (optional): grouped by area, with method, path, who
+    and limit.
+13. **Delivery and operations** (core): pipeline, environments, backups,
+    scheduled jobs on a 24-hour clock, git health.
+14. **Configuration** (core): environment variables by name, and data that
     leaves the system.
-11. **Code health** (optional): tests per area, largest files.
-12. **Risks** (core): worst first, each with severity, location, evidence
-    and fix. The page counts them and filters by severity.
-13. **Runbook** (core): commands with copy buttons.
-14. **Glossary** (core).
-15. **Next steps** (core): phases, each with scope and a "done when" check.
+15. **Code health** (core): dependencies with advisories or major upgrades,
+    tests per area, largest files.
+16. **Runbook** (core): commands with copy buttons.
+17. **Glossary** (core).
+18. **Next steps** (core for plans, optional after a fix plan): phases, each
+    with scope and a "done when" check.
 
 ## Building the page
 
@@ -164,7 +208,23 @@ only when there is nothing true to put in it.
   `data-s`, `--s` and `aria-label`. Bars take `--v` and `--max`. Clock marks
   take `--h` (13.5 is 13:30) or `--from`/`--to`.
 - Every searchable thing carries `data-item`. Filters read `data-repo`,
-  `data-status` and `data-sev` on those items.
+  `data-status`, `data-check`, `data-sev` and `data-kind` on those items.
+- A check row needs two attributes, and the page writes the words in both
+  languages: `data-check` (`pass`, `partial`, `fail`, `na`, `unknown`) and,
+  for `partial`, `fail` and `unknown`, `data-risk` (`critical`, `high`,
+  `medium`, `low`). Rows start as `unknown`, so a check you forgot never looks passed.
+- The verdict is `data-verdict="not-yet"` or `"ready"`, by the rule in
+  launch-audit.md. The page counts the checks and findings itself, and turns
+  "ready" back to "not-yet" while a Critical or High finding or check is
+  open.
+- In the fix plan, `data-blocks` is `yes` for every Critical and High finding
+  and `no` for the rest, the same rule as the verdict.
+- When a finding is fixed and verified, keep it, add `data-state="fixed"` to
+  it, and take its row out of the fix plan. The page marks it as fixed and
+  stops counting it.
+- Give each finding its number as its `id` (`id="S1"`), and link to it from
+  checks, scores and the fix plan (`<a href="#S1">S1</a>`). In the fix plan,
+  the checkbox `value` is the same number.
 - In the SVG diagram, give Arabic text `style="direction:rtl"` so mixed
   Arabic and Latin words keep their order. With `direction:rtl`,
   `text-anchor="start"` puts the text's right edge at `x`.

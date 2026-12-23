@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  ironclad storyboard template, v2.
+  ironclad storyboard template, v3: the full report and the map of the project.
 
   One file for English, Arabic or both. Set the language on <html>:
     English only:  lang="en" dir="ltr" data-langs="en"
@@ -13,8 +13,19 @@
 
   Copy <style> and <script> exactly as they are. Replace [bracketed]
   placeholders, copy a row or item to add more, and delete a section marked
-  optional when there is nothing true to put in it. No external fonts,
-  scripts or images. Never put secrets, real IPs or customer data in it.
+  optional when there is nothing true to put in it. In a plan storyboard,
+  also delete Launch audit, Design review, Fix plan, the launch card in the
+  Summary and the two part titles: there is no code to check yet. When you
+  delete a section, delete its entry in the index too. No external fonts, scripts or
+  images. Never put secrets, real IPs or customer data in it.
+
+  Status and severity words are written by the page from the attributes, in
+  both languages. Change the attribute, not the text:
+    data-check:   pass | partial | fail | na | unknown
+    data-risk:    critical | high | medium | low   (hidden on pass and na)
+    data-verdict: ready | not-yet
+    data-blocks:  yes | no   (yes for every Critical and High finding)
+    data-state:   fixed      (on a finding, once the fix is verified)
 -->
 <html lang="en" dir="ltr" data-langs="en">
 <head>
@@ -135,14 +146,17 @@
 
   /* Frame: section index on the side, content in the middle. */
   .frame { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; max-width: 1300px; margin: 0 auto; padding: 0 28px; }
-  .index { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 88px); overflow: auto; padding-block: 32px; }
+  .index { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 88px); overflow: auto; padding-block: 28px 12px; scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
   .index ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .index a { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 14px; transition: background .15s, color .15s; }
+  .index a { display: flex; align-items: center; gap: 10px; padding: 5px 12px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.6; transition: background .15s, color .15s; }
   .index a::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--rule-strong); flex: none; transition: background .15s, transform .15s; }
   .index a:hover { background: var(--wash); color: var(--ink); }
   .index a[aria-current="true"] { background: var(--sheet); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
   .index a[aria-current="true"]::before { background: var(--blue); transform: scale(1.35); }
+  .index .part { padding: 12px 12px 3px; line-height: 1.5; font-size: 12.5px; font-weight: 650; color: var(--faint); }
   main { min-width: 0; padding-block: 32px 80px; }
+  .part-name { display: flex; align-items: center; gap: 16px; margin-block: 88px -28px; font-size: 15px; font-weight: 650; color: var(--muted); }
+  .part-name::after { content: ""; flex: 1; border-block-start: 1px solid var(--rule-strong); }
 
   /* Hero: the one loud moment on the page. */
   .hero { position: relative; border: 1px solid var(--rule); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-lg);
@@ -184,6 +198,62 @@
   .scroll { overflow-x: auto; }
   .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .note { font-size: 14px; color: var(--muted); }
+
+  /* Status and severity: one attribute sets the colour, the mark and the word in both languages. */
+  [data-check="pass"] { --st: var(--green); --st-wash: var(--green-wash); --st-mark: "✓"; --st-en: "Pass"; --st-ar: "سليم"; }
+  [data-check="partial"] { --st: var(--amber); --st-wash: var(--amber-wash); --st-mark: "!"; --st-en: "Partial"; --st-ar: "ناقص"; }
+  [data-check="fail"] { --st: var(--red); --st-wash: var(--red-wash); --st-mark: "✕"; --st-en: "Fail"; --st-ar: "فشل"; }
+  [data-check="na"] { --st: var(--muted); --st-wash: var(--wash); --st-mark: "–"; --st-en: "Not applicable"; --st-ar: "لا ينطبق"; }
+  [data-check="unknown"] { --st: var(--blue); --st-wash: var(--blue-wash); --st-mark: "?"; --st-en: "Need info"; --st-ar: "محتاج معلومة"; }
+  [data-risk="critical"] { --rk: var(--red); --rk-en: "Critical"; --rk-ar: "حرجة"; }
+  [data-risk="high"] { --rk: var(--red); --rk-en: "High"; --rk-ar: "عالية"; }
+  [data-risk="medium"] { --rk: var(--amber); --rk-en: "Medium"; --rk-ar: "متوسطة"; }
+  [data-risk="low"] { --rk: var(--green); --rk-en: "Low"; --rk-ar: "منخفضة"; }
+  [data-blocks="yes"] { --bl-en: "Yes"; --bl-ar: "أيوه"; }
+  [data-blocks="no"] { --bl-en: "No"; --bl-ar: "لأ"; }
+  .st, .rk { display: inline-block; font-size: 12px; font-weight: 650; line-height: 1.5; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .st { color: var(--st); background: var(--st-wash); }
+  .st::before { content: var(--st-mark) " "; font-weight: 800; }
+  .st::after { content: var(--st-en); }
+  .rk { color: var(--rk); border: 1px solid color-mix(in srgb, var(--rk) 40%, transparent); padding-block: 1px; }
+  .rk::after { content: var(--rk-en); }
+  [data-check="pass"] .rk, [data-check="na"] .rk { display: none; }
+  .bl::after { content: var(--bl-en); }
+  [data-risk="critical"] .rk { color: var(--sheet); background: var(--rk); border-color: transparent; }
+  html[lang="ar"] .st::after { content: var(--st-ar); }
+  html[lang="ar"] .rk::after { content: var(--rk-ar); }
+  html[lang="ar"] .bl::after { content: var(--bl-ar); }
+
+  /* Launch card: the verdict, and all twenty checks at a glance. */
+  .launch { padding: 28px 30px 24px; margin-block-end: 20px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--vd) 34%, var(--rule)); box-shadow: var(--shadow);
+    background: linear-gradient(160deg, var(--vd-wash), transparent 60%), var(--sheet); }
+  .launch[data-verdict="ready"] { --vd: var(--green); --vd-wash: var(--green-wash); --vd-en: "Ready to launch"; --vd-ar: "جاهز للإطلاق"; }
+  .launch[data-verdict="not-yet"] { --vd: var(--red); --vd-wash: var(--red-wash); --vd-en: "Not ready to launch yet"; --vd-ar: "لسه مش جاهز للإطلاق"; }
+  .launch .v { font: 780 clamp(27px, 3.4vw, 40px)/1.15 var(--display); letter-spacing: -0.028em; color: var(--vd); }
+  .launch .v::after { content: var(--vd-en); }
+  html[lang="ar"] .launch .v { font-family: var(--arabic); letter-spacing: 0; line-height: 1.4; }
+  html[lang="ar"] .launch .v::after { content: var(--vd-ar); }
+  .launch .why { margin-block: 8px 22px; max-width: 68ch; font-size: 16.5px; }
+  .strip { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 5px; }
+  .strip a { display: grid; justify-items: center; gap: 1px; padding: 7px 0 6px; border-radius: 9px; text-decoration: none; color: var(--st); background: var(--st-wash); border: 1px solid transparent;
+    transition: border-color .15s; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .strip a:hover { border-color: var(--st); }
+  .strip a b { font: 600 11px var(--mono); opacity: 0.85; }
+  .strip a::after { content: var(--st-mark); font-size: 16px; font-weight: 800; line-height: 1.2; }
+  .totals { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-block-start: 16px; font-size: 14px; }
+  .totals span { display: inline-flex; align-items: center; gap: 7px; }
+  .totals b { font-variant-numeric: tabular-nums; }
+
+  /* Launch audit: twenty fixed rows. */
+  .checks { list-style: none; margin: 0; padding: 0; }
+  .checks li { display: grid; grid-template-columns: 26px minmax(0, 1.5fr) minmax(0, 1fr) 196px; gap: 4px 16px; padding: 15px 20px; border-block-end: 1px solid var(--rule); align-items: start; }
+  .checks li:last-child { border-block-end: 0; }
+  .checks .no { font: 600 13px/1.9 var(--mono); color: var(--faint); }
+  .checks h3 { font-size: 15.5px; font-weight: 650; line-height: 1.55; letter-spacing: 0; }
+  .checks p { color: var(--muted); font-size: 14.5px; }
+  .checks .where { padding-block-start: 1px; overflow-wrap: anywhere; }
+  .checks .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .checks li:target, .risk:target { background: linear-gradient(var(--blue-wash), var(--blue-wash)), var(--sheet); }
 
   /* Summary */
   .verdict { font-size: 20px; line-height: 1.65; max-width: 64ch; padding: 20px 24px; margin-block-end: 24px; border-radius: var(--radius);
@@ -318,6 +388,7 @@
   .matrix th:first-child { background: var(--raise); z-index: 3; }
   .yes { color: var(--green); font-weight: 700; }
   .no { color: var(--rule-strong); }
+  .miss { color: var(--red); font-weight: 700; }
 
   /* Delivery */
   .pipeline { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 26px; }
@@ -337,18 +408,21 @@
   .axis div { display: flex; justify-content: space-between; direction: ltr; }
   .bars { display: grid; gap: 10px; padding: 18px 20px; }
   .bars .row { display: grid; grid-template-columns: 170px 1fr 64px; gap: 12px; align-items: center; font-size: 14px; }
-  .bars .bar { height: 8px; border-radius: 999px; background: var(--wash); position: relative; overflow: hidden; }
+  .bars .bar { display: block; padding: 0; border: 0; z-index: auto; backdrop-filter: none; -webkit-backdrop-filter: none; height: 8px; border-radius: 999px; background: var(--wash); position: relative; overflow: hidden; }
   .bars .bar::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 999px; width: calc(var(--v) / var(--max) * 100%); background: var(--bar, var(--blue)); }
   .bars .bar.low { --bar: var(--red); }
   .bars .n { text-align: end; font-variant-numeric: tabular-nums; color: var(--muted); }
 
-  /* Risks */
+  /* Findings */
   .tally { display: flex; gap: 3px; height: 10px; margin-block-end: 14px; }
   .tally span { flex: var(--n); border-radius: 999px; }
+  .tally .critical { background: color-mix(in srgb, var(--red) 62%, var(--ink)); }
   .tally .high { background: var(--red); } .tally .medium { background: var(--amber); } .tally .low { background: var(--green); }
   .risk { position: relative; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); margin-block-end: 8px; box-shadow: var(--shadow); overflow: hidden; transition: border-color .15s; }
   .risk::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--sev); }
   .risk:hover { border-color: var(--rule-strong); }
+  .risk[data-sev="critical"] { --sev: var(--red); --sev-wash: var(--red); }
+  .risk[data-sev="critical"] .sev { color: var(--sheet); }
   .risk[data-sev="high"] { --sev: var(--red); --sev-wash: var(--red-wash); }
   .risk[data-sev="medium"] { --sev: var(--amber); --sev-wash: var(--amber-wash); }
   .risk[data-sev="low"] { --sev: var(--green); --sev-wash: var(--green-wash); }
@@ -356,10 +430,28 @@
   .risk > summary::-webkit-details-marker { display: none; }
   .sev { font-size: 12px; font-weight: 700; color: var(--sev); background: var(--sev-wash); padding: 2px 8px; border-radius: 999px; text-align: center; }
   .risk .what { font-weight: 600; }
+  .fid { font: 700 12.5px var(--mono); color: var(--muted); margin-inline-end: 8px; unicode-bidi: isolate; }
+  /* A fixed finding stays on the page as a record, and stops counting. */
+  .risk[data-state="fixed"] { --sev: var(--faint); --sev-wash: var(--wash); }
+  .risk[data-state="fixed"] .sev { color: var(--muted); }
+  .risk[data-state="fixed"] .what { color: var(--muted); font-weight: 500; }
+  .risk[data-state="fixed"] .what::after { content: "✓ Fixed"; margin-inline-start: 10px; font-size: 12px; font-weight: 650; color: var(--green); white-space: nowrap; }
+  html[lang="ar"] .risk[data-state="fixed"] .what::after { content: "✓ اتصلح"; }
   .risk .checked { font-size: 12px; color: var(--green); white-space: nowrap; font-weight: 600; }
   .risk .body { padding: 0 18px 18px; display: grid; gap: 10px; }
   .risk .fix { padding: 12px 14px; border-radius: 10px; background: var(--green-wash); font-size: 15px; }
+  .risk .verify { font-size: 14.5px; color: var(--muted); }
   pre.evidence { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-ink); border-inline-start: 3px solid var(--sev); overflow-x: auto; font-size: 13px; line-height: 1.6; text-align: left; }
+  pre.patch { border-inline-start-color: var(--green); }
+
+  /* Fix plan: tick the findings to approve, then copy the reply. */
+  .pick { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: 700 13px var(--mono); padding-block: 2px; }
+  .pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+  .plan td:nth-child(2) { min-width: 220px; }
+  .approve { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 14px 18px; margin-block-start: 12px; }
+  .approve > div { flex: 1 1 260px; min-width: 0; color: var(--muted); font-size: 14.5px; }
+  .approve code { font-size: 14px; color: var(--ink); overflow-wrap: anywhere; direction: inherit; }
+  .tool:disabled { opacity: 0.5; cursor: default; }
 
   /* Runbook and glossary */
   .cmd { position: relative; margin-block: 8px 16px; }
@@ -392,6 +484,13 @@
   html.compact .register li { padding: 10px 16px; }
 
   @media (max-width: 980px) {
+    html { scroll-padding-top: 124px; }
+    .index .part { padding: 7px 8px 7px 14px; white-space: nowrap; align-self: center; }
+    .strip { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .search kbd { display: none; }
+    .checks li { grid-template-columns: 26px minmax(0, 1fr) auto; }
+    .checks .where { grid-column: 2 / -1; grid-row: 2; }
+    .checks .tags { grid-column: 3; grid-row: 1; }
     .frame { grid-template-columns: 1fr; gap: 0; }
     .index { position: sticky; top: 57px; z-index: 10; max-height: none; padding: 8px 0; background: color-mix(in srgb, var(--paper) 88%, transparent);
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-block-end: 1px solid var(--rule); margin-inline: -28px; padding-inline: 28px; }
@@ -403,11 +502,17 @@
     .register li::before { grid-row: 1; }
   }
   @media (max-width: 640px) {
-    .bar { flex-wrap: wrap; padding: 8px 14px; }
-    .bar .title { flex-basis: 100%; }
-    .search { flex: 1; } .search input { width: 100%; } .search kbd { display: none; }
+    html { scroll-padding-top: 64px; }
+    .launch { padding: 22px 18px 18px; }
+    .strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .checks li { grid-template-columns: 26px minmax(0, 1fr); padding-inline: 14px; }
+    .checks .tags { grid-column: 2; grid-row: 3; justify-content: flex-start; padding-block-start: 4px; }
+    /* The toolbar wraps to a few rows here, so it scrolls away and only the section index sticks. */
+    .bar { position: relative; flex-wrap: wrap; padding: 10px 14px; }
+    .bar .title { flex: 1 1 100%; }
+    .search { flex: 1 1 100%; } .search input { width: 100%; }
     .frame { padding: 0 14px; }
-    .index { margin-inline: -14px; padding-inline: 14px; top: 96px; }
+    .index { margin-inline: -14px; padding-inline: 14px; top: 0; }
     .hero { border-radius: 18px; }
     .hero .field { padding: 32px 22px 24px; }
     .block > div { flex-basis: 140px; padding: 12px 16px; }
@@ -426,12 +531,12 @@
       --amber: #b26a00; --amber-wash: rgb(178 106 0 / 0.1); --green: #12805c; --green-wash: rgb(18 128 92 / 0.09);
       --repo-a: #2f6bff; --repo-b: #8b4df0; --repo-c: #0e9aa7; --repo-d: #e0731b; --shadow: none; --shadow-lg: none; color-scheme: light;
     }
-    .bar, .index, .chips, .cmd button { display: none !important; }
+    .bar, .index, .chips, .cmd button, .approve, .pick input { display: none !important; }
     .frame { display: block; padding: 0; }
     body { background: #fff; }
     .is-hidden { display: revert !important; }
     section { break-inside: auto; padding-block: 24px 0; }
-    .risk, .journey, .panel, .register li { break-inside: avoid; }
+    .risk, .journey, .panel:not(.long), .register li, .checks li, .launch { break-inside: avoid; }
   }
 </style>
 </head>
@@ -460,16 +565,21 @@
   <nav class="index" aria-label="Sections">
     <ol>
       <li><a href="#summary"><span lang="en">Summary</span><span lang="ar">الملخص</span></a></li>
+      <li class="part"><span lang="en">The report</span><span lang="ar">التقرير</span></li>
+      <li><a href="#launch"><span lang="en">Launch audit</span><span lang="ar">فحص الإطلاق</span></a></li>
+      <li><a href="#risks"><span lang="en">Findings</span><span lang="ar">الملاحظات</span></a></li>
+      <li><a href="#design"><span lang="en">Design review</span><span lang="ar">مراجعة الديزاين</span></a></li>
+      <li><a href="#fixes"><span lang="en">Fix plan</span><span lang="ar">خطة الإصلاح</span></a></li>
+      <li class="part"><span lang="en">The project</span><span lang="ar">المشروع</span></li>
       <li><a href="#features"><span lang="en">Features</span><span lang="ar">المميزات</span></a></li>
       <li><a href="#architecture"><span lang="en">Architecture</span><span lang="ar">المعمارية</span></a></li>
       <li><a href="#data"><span lang="en">Data model</span><span lang="ar">نموذج البيانات</span></a></li>
       <li><a href="#journeys"><span lang="en">Journeys</span><span lang="ar">رحلات المستخدم</span></a></li>
-      <li><a href="#security"><span lang="en">Security</span><span lang="ar">الأمان</span></a></li>
+      <li><a href="#security"><span lang="en">Security model</span><span lang="ar">نموذج الأمان</span></a></li>
       <li><a href="#api"><span lang="en">API</span><span lang="ar">الـ API</span></a></li>
       <li><a href="#delivery"><span lang="en">Delivery</span><span lang="ar">النشر والتشغيل</span></a></li>
       <li><a href="#config"><span lang="en">Configuration</span><span lang="ar">الإعدادات</span></a></li>
       <li><a href="#quality"><span lang="en">Code health</span><span lang="ar">صحة الكود</span></a></li>
-      <li><a href="#risks"><span lang="en">Risks</span><span lang="ar">المخاطر</span></a></li>
       <li><a href="#runbook"><span lang="en">Runbook</span><span lang="ar">دليل التشغيل</span></a></li>
       <li><a href="#glossary"><span lang="en">Glossary</span><span lang="ar">المصطلحات</span></a></li>
       <li><a href="#next"><span lang="en">Next steps</span><span lang="ar">الخطوات التالية</span></a></li>
@@ -497,6 +607,13 @@
 
   <section id="summary">
     <div class="head"><h2><span lang="en">Summary</span><span lang="ar">الملخص</span></h2></div>
+    <!-- Launch verdict, by the rule in references/launch-audit.md. The strip and totals are drawn from the rows in Launch audit. -->
+    <div class="launch" data-verdict="not-yet">
+      <p class="v"></p>
+      <p class="why">[What must be fixed or answered first, by number: <a href="#S1">S1</a>, check <a href="#check-03">03</a>. Or why it is ready.]</p>
+      <nav class="strip needs-js" id="strip" aria-label="Checks"></nav>
+      <div class="totals needs-js" id="totals"></div>
+    </div>
     <p class="verdict">[Two sentences: the state of the project and the single most important thing to do next.]</p>
     <div class="cols">
       <div class="panel scores" aria-label="Scores">
@@ -505,18 +622,292 @@
         <div class="score"><b><span lang="en">Tests</span><span lang="ar">الاختبارات</span></b><div class="gauge" data-s="4" style="--s:4" role="img" aria-label="4/5"></div><span>[Why]</span></div>
         <div class="score"><b><span lang="en">Delivery</span><span lang="ar">النشر</span></b><div class="gauge" data-s="4" style="--s:4" role="img" aria-label="4/5"></div><span>[Why]</span></div>
         <div class="score"><b><span lang="en">Data safety</span><span lang="ar">أمان البيانات</span></b><div class="gauge" data-s="3" style="--s:3" role="img" aria-label="3/5"></div><span>[Why]</span></div>
+        <div class="score"><b><span lang="en">Product design</span><span lang="ar">الديزاين</span></b><div class="gauge" data-s="3" style="--s:3" role="img" aria-label="3/5"></div><span>[Why]</span></div>
         <div class="score"><b><span lang="en">Docs</span><span lang="ar">التوثيق</span></b><div class="gauge" data-s="2" style="--s:2" role="img" aria-label="2/5"></div><span>[Why]</span></div>
       </div>
       <div>
         <h3 style="margin-block-end:12px"><span lang="en">Do first</span><span lang="ar">ابدأ بدول</span></h3>
         <ol class="actions">
-          <li>[The most urgent fix, and where.]</li>
+          <li>[The most urgent fix, and where.] <a href="#S1">S1</a></li>
           <li>[The second.]</li>
           <li>[The third.]</li>
         </ol>
       </div>
     </div>
   </section>
+
+  <p class="part-name"><span lang="en">The report</span><span lang="ar">التقرير</span></p>
+
+  <section id="launch">
+    <div class="head"><h2><span lang="en">Launch audit</span><span lang="ar">فحص الإطلاق</span></h2></div>
+    <p class="lede more"><span lang="en">Twenty security checks, read from the code and config. Not a penetration test.</span><span lang="ar">عشرين فحص أمان من الكود والإعدادات. ده مش penetration test.</span> [What couldn't be seen, if anything.]</p>
+    <div class="chips needs-js" data-filter="check" aria-label="Check status">
+      <button type="button" class="chip" data-value="fail" aria-pressed="false"><span class="dot" style="--c:var(--red)"></span><span lang="en">Fail</span><span lang="ar">فشل</span> <span data-count="fail"></span></button>
+      <button type="button" class="chip" data-value="partial" aria-pressed="false"><span class="dot" style="--c:var(--amber)"></span><span lang="en">Partial</span><span lang="ar">ناقص</span> <span data-count="partial"></span></button>
+      <button type="button" class="chip" data-value="unknown" aria-pressed="false"><span class="dot" style="--c:var(--blue)"></span><span lang="en">Need info</span><span lang="ar">محتاج معلومة</span> <span data-count="unknown"></span></button>
+      <button type="button" class="chip" data-value="pass" aria-pressed="false"><span class="dot" style="--c:var(--green)"></span><span lang="en">Pass</span><span lang="ar">سليم</span> <span data-count="pass"></span></button>
+      <button type="button" class="chip" data-value="na" aria-pressed="false"><span class="dot" style="--c:var(--faint)"></span><span lang="en">Not applicable</span><span lang="ar">لا ينطبق</span> <span data-count="na"></span></button>
+    </div>
+    <!-- Keep all twenty, in order. Set data-check, and data-risk for partial, fail and unknown. -->
+    <div class="panel long">
+      <ol class="checks">
+        <li data-item data-check="unknown" data-risk="high" id="check-01">
+          <span class="no">01</span>
+          <div><h3><span lang="en">Authentication</span><span lang="ar">تسجيل الدخول</span></h3><p>[What you saw, in one line. Link its finding:] <a href="#S1">S1</a></p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-02">
+          <span class="no">02</span>
+          <div><h3><span lang="en">API keys and secrets</span><span lang="ar">المفاتيح والأسرار</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-03">
+          <span class="no">03</span>
+          <div><h3><span lang="en">Database security</span><span lang="ar">أمان الداتابيز</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-04">
+          <span class="no">04</span>
+          <div><h3><span lang="en">SQL and NoSQL injection</span><span lang="ar">الـ SQL والـ NoSQL injection</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-05">
+          <span class="no">05</span>
+          <div><h3><span lang="en">Price manipulation</span><span lang="ar">التلاعب بالأسعار</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-06">
+          <span class="no">06</span>
+          <div><h3><span lang="en">Broken access control</span><span lang="ar">صلاحيات الوصول</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-07">
+          <span class="no">07</span>
+          <div><h3><span lang="en">IDOR and BOLA</span><span lang="ar">الوصول لداتا مستخدم تاني (IDOR)</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-08">
+          <span class="no">08</span>
+          <div><h3><span lang="en">Mass assignment</span><span lang="ar">حقول زيادة في الطلب (Mass assignment)</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-09">
+          <span class="no">09</span>
+          <div><h3><span lang="en">XSS</span><span lang="ar">الـ XSS</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-10">
+          <span class="no">10</span>
+          <div><h3><span lang="en">CSRF</span><span lang="ar">الـ CSRF</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-11">
+          <span class="no">11</span>
+          <div><h3><span lang="en">Session security</span><span lang="ar">أمان الـ sessions</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-12">
+          <span class="no">12</span>
+          <div><h3><span lang="en">Token storage</span><span lang="ar">تخزين الـ tokens</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-13">
+          <span class="no">13</span>
+          <div><h3><span lang="en">Webhook verification</span><span lang="ar">التحقق من الـ webhooks</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-14">
+          <span class="no">14</span>
+          <div><h3><span lang="en">File upload</span><span lang="ar">رفع الملفات</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-15">
+          <span class="no">15</span>
+          <div><h3><span lang="en">Cloud storage</span><span lang="ar">التخزين السحابي</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-16">
+          <span class="no">16</span>
+          <div><h3><span lang="en">Prompt injection</span><span lang="ar">الـ Prompt injection</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-17">
+          <span class="no">17</span>
+          <div><h3><span lang="en">AI agent permissions</span><span lang="ar">صلاحيات الـ AI agents</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-18">
+          <span class="no">18</span>
+          <div><h3><span lang="en">Password hashing</span><span lang="ar">تخزين كلمات السر (hashing)</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-19">
+          <span class="no">19</span>
+          <div><h3><span lang="en">Debug mode and errors</span><span lang="ar">الـ debug mode ورسائل الـ errors</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+        <li data-item data-check="unknown" data-risk="high" id="check-20">
+          <span class="no">20</span>
+          <div><h3><span lang="en">Git history and leaked secrets</span><span lang="ar">تاريخ git والأسرار المسربة</span></h3><p>[What you saw, in one line.]</p></div>
+          <div class="where"><span class="path">[path:line, or the setting to show]</span></div>
+          <div class="tags"><span class="st"></span><span class="rk"></span></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="risks">
+    <div class="head"><h2><span lang="en">Findings</span><span lang="ar">الملاحظات</span></h2></div>
+    <p class="lede more"><span lang="en">Everything the reviews found, worst first. ✓ marks a finding confirmed in the code while writing this page.</span><span lang="ar">كل اللي طلع من المراجعات، والأخطر الأول. علامة ✓ يعني اتأكدنا منها في الكود وإحنا بنكتب الصفحة.</span> [What was skipped, if anything.]</p>
+    <div class="tally needs-js" id="tally" aria-hidden="true"></div>
+    <div class="chips needs-js" data-filter="sev" aria-label="Severity">
+      <button type="button" class="chip" data-value="critical" aria-pressed="false"><span class="dot" style="--c:var(--red)"></span><span lang="en">Critical</span><span lang="ar">حرجة</span> <span data-count="critical"></span></button>
+      <button type="button" class="chip" data-value="high" aria-pressed="false"><span class="dot" style="--c:var(--red)"></span><span lang="en">High</span><span lang="ar">عالية</span> <span data-count="high"></span></button>
+      <button type="button" class="chip" data-value="medium" aria-pressed="false"><span class="dot" style="--c:var(--amber)"></span><span lang="en">Medium</span><span lang="ar">متوسطة</span> <span data-count="medium"></span></button>
+      <button type="button" class="chip" data-value="low" aria-pressed="false"><span class="dot" style="--c:var(--green)"></span><span lang="en">Low</span><span lang="ar">منخفضة</span> <span data-count="low"></span></button>
+    </div>
+    <div class="chips needs-js" data-filter="kind" aria-label="Kind">
+      <button type="button" class="chip" data-value="security" aria-pressed="false"><span lang="en">Security</span><span lang="ar">الأمان</span> <span data-count="security"></span></button>
+      <button type="button" class="chip" data-value="dependencies" aria-pressed="false"><span lang="en">Dependencies</span><span lang="ar">الـ dependencies</span> <span data-count="dependencies"></span></button>
+      <button type="button" class="chip" data-value="duplication" aria-pressed="false"><span lang="en">Duplication</span><span lang="ar">التكرار</span> <span data-count="duplication"></span></button>
+      <button type="button" class="chip" data-value="cleanup" aria-pressed="false"><span lang="en">Cleanups</span><span lang="ar">التنضيف</span> <span data-count="cleanup"></span></button>
+      <button type="button" class="chip" data-value="health" aria-pressed="false"><span lang="en">Health</span><span lang="ar">صحة الكود</span> <span data-count="health"></span></button>
+      <button type="button" class="chip" data-value="design" aria-pressed="false"><span lang="en">Design</span><span lang="ar">الديزاين</span> <span data-count="design"></span></button>
+    </div>
+    <!-- Numbers never change once given: S security, D dependencies, R duplication, C cleanups, H health, P product design.
+         The id is the number, so checks and the fix plan can link to it. Use .checked only for findings you confirmed yourself. -->
+    <details class="risk" data-item data-sev="critical" data-kind="security" id="S1">
+      <summary>
+        <span class="sev"><span lang="en">Critical</span><span lang="ar">حرجة</span></span>
+        <span class="what"><b class="fid">S1</b>[What is wrong, in one sentence.]</span>
+        <span class="checked">✓ <span lang="en">checked</span><span lang="ar">اتأكد</span></span>
+      </summary>
+      <div class="body">
+        <span class="path where-s">[path/to/file.py:42]</span>
+        <p><b><span lang="en">What could happen:</span><span lang="ar">ممكن يحصل إيه:</span></b> [One sentence: what an attacker or a user would run into.]</p>
+        <pre class="evidence more">[two or three lines of code that show it — never secrets]</pre>
+        <p class="fix"><b><span lang="en">Fix:</span><span lang="ar">الحل:</span></b> [The fix, and whether it changes behaviour.]</p>
+        <pre class="evidence patch more">[the change, when a few lines say it better: a diff, a rule or a setting]</pre>
+        <p class="verify"><b><span lang="en">Check it worked:</span><span lang="ar">اتأكد إنه اتحل:</span></b> [A test, a command or a request, and the result to expect.]</p>
+      </div>
+    </details>
+    <details class="risk" data-item data-sev="high" data-kind="design" id="P1">
+      <summary>
+        <span class="sev"><span lang="en">High</span><span lang="ar">عالية</span></span>
+        <span class="what"><b class="fid">P1</b>[What is wrong, in one sentence.]</span>
+        <span></span>
+      </summary>
+      <div class="body">
+        <span class="path where-s">[path/to/file.py:42]</span>
+        <p><b><span lang="en">What could happen:</span><span lang="ar">ممكن يحصل إيه:</span></b> [One sentence: what an attacker or a user would run into.]</p>
+        <p class="fix"><b><span lang="en">Fix:</span><span lang="ar">الحل:</span></b> [The fix, and whether it changes behaviour.]</p>
+        <p class="verify"><b><span lang="en">Check it worked:</span><span lang="ar">اتأكد إنه اتحل:</span></b> [A test, a command or a request, and the result to expect.]</p>
+      </div>
+    </details>
+    <details class="risk" data-item data-sev="medium" data-kind="dependencies" id="D1">
+      <summary>
+        <span class="sev"><span lang="en">Medium</span><span lang="ar">متوسطة</span></span>
+        <span class="what"><b class="fid">D1</b>[What is wrong, in one sentence.]</span>
+        <span></span>
+      </summary>
+      <div class="body">
+        <span class="path where-s">[path/to/file.py:42]</span>
+        <p><b><span lang="en">What could happen:</span><span lang="ar">ممكن يحصل إيه:</span></b> [One sentence: what an attacker or a user would run into.]</p>
+        <p class="fix"><b><span lang="en">Fix:</span><span lang="ar">الحل:</span></b> [The fix, and whether it changes behaviour.]</p>
+        <p class="verify"><b><span lang="en">Check it worked:</span><span lang="ar">اتأكد إنه اتحل:</span></b> [A test, a command or a request, and the result to expect.]</p>
+      </div>
+    </details>
+    <details class="risk" data-item data-sev="low" data-kind="cleanup" id="C1">
+      <summary>
+        <span class="sev"><span lang="en">Low</span><span lang="ar">منخفضة</span></span>
+        <span class="what"><b class="fid">C1</b>[What is wrong, in one sentence.]</span>
+        <span></span>
+      </summary>
+      <div class="body">
+        <span class="path where-s">[path/to/file.py:42]</span>
+        <p><b><span lang="en">What could happen:</span><span lang="ar">ممكن يحصل إيه:</span></b> [One sentence: what an attacker or a user would run into.]</p>
+        <p class="fix"><b><span lang="en">Fix:</span><span lang="ar">الحل:</span></b> [The fix, and whether it changes behaviour.]</p>
+        <p class="verify"><b><span lang="en">Check it worked:</span><span lang="ar">اتأكد إنه اتحل:</span></b> [A test, a command or a request, and the result to expect.]</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="design">
+    <div class="head"><h2><span lang="en">Design review</span><span lang="ar">مراجعة الديزاين</span></h2></div>
+    <p class="lede more">[Which mode: against the design, or against what's built. What was looked at: screens that were run, or the code only.]</p>
+    <h3 style="margin-block-end:10px"><span lang="en">Every screen, every state</span><span lang="ar">كل شاشة بكل حالاتها</span></h3>
+    <div class="panel scroll">
+      <table class="matrix">
+        <thead><tr><th><span lang="en">Screen</span><span lang="ar">الشاشة</span></th><th><span lang="en">Empty</span><span lang="ar">فاضية</span></th><th><span lang="en">Loading</span><span lang="ar">بتحمّل</span></th><th><span lang="en">Error</span><span lang="ar">error</span></th><th><span lang="en">Partial data</span><span lang="ar">داتا ناقصة</span></th><th><span lang="en">Success</span><span lang="ar">نجاح</span></th></tr></thead>
+        <tbody>
+          <tr data-item><td>[Screen]</td><td class="yes">✓</td><td class="yes">✓</td><td class="miss">✕</td><td class="no">–</td><td class="yes">✓</td></tr>
+          <tr data-item><td>[Screen]</td><td class="miss">✕</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-block:8px 22px"><span lang="en">✓ handled, ✕ missing, – doesn't apply</span><span lang="ar">✓ موجودة، ✕ ناقصة، – مش محتاجاها</span></p>
+    <div class="cols">
+      <div><h3 style="margin-block-end:6px"><span lang="en">Main task</span><span lang="ar">المهمة الأساسية</span></h3><p class="note">[Can a new user finish it, in how many steps, and where they get stuck.]</p></div>
+      <div><h3 style="margin-block-end:6px"><span lang="en">Accessibility</span><span lang="ar">الـ accessibility</span></h3><p class="note">[Contrast, touch targets, names, keyboard and screen reader.]</p></div>
+      <div><h3 style="margin-block-end:6px"><span lang="en">Consistency and copy</span><span lang="ar">التناسق والكلام</span></h3><p class="note">[One design system or one-off values, and whether the words are the user's.]</p></div>
+      <div><h3 style="margin-block-end:6px"><span lang="en">Languages, themes, sizes</span><span lang="ar">اللغات والثيمات والمقاسات</span></h3><p class="note">[Right to left, dark mode, small and large screens.]</p></div>
+    </div>
+  </section>
+
+  <section id="fixes">
+    <div class="head"><h2><span lang="en">Fix plan</span><span lang="ar">خطة الإصلاح</span></h2></div>
+    <p class="lede more"><span lang="en">In order, Critical to Low. Nothing has been changed yet: only what you approve gets fixed.</span><span lang="ar">بالترتيب من الحرج للمنخفض. مفيش حاجة اتغيرت لسه: اللي توافق عليه بس هو اللي هيتصلح.</span></p>
+    <div class="panel scroll">
+      <table class="plan">
+        <thead><tr><th><span lang="en">Finding</span><span lang="ar">الملاحظة</span></th><th><span lang="en">Fix</span><span lang="ar">الحل</span></th><th><span lang="en">Severity</span><span lang="ar">الخطورة</span></th><th><span lang="en">Size</span><span lang="ar">الحجم</span></th><th><span lang="en">Blocks launch</span><span lang="ar">بيمنع الإطلاق</span></th></tr></thead>
+        <tbody>
+          <tr data-item data-risk="critical" data-blocks="yes">
+            <td><label class="pick"><input type="checkbox" class="needs-js" value="S1">S1</label></td>
+            <td><a href="#S1">[What changes, in one line.]</a></td><td><span class="rk"></span></td><td>[Small | Medium | Large]</td><td><span class="bl"></span></td>
+          </tr>
+          <tr data-item data-risk="high" data-blocks="yes">
+            <td><label class="pick"><input type="checkbox" class="needs-js" value="P1">P1</label></td>
+            <td><a href="#P1">[What changes, in one line.]</a></td><td><span class="rk"></span></td><td>[Small | Medium | Large]</td><td><span class="bl"></span></td>
+          </tr>
+          <tr data-item data-risk="medium" data-blocks="no">
+            <td><label class="pick"><input type="checkbox" class="needs-js" value="D1">D1</label></td>
+            <td><a href="#D1">[What changes, in one line.]</a></td><td><span class="rk"></span></td><td>[Small | Medium | Large]</td><td><span class="bl"></span></td>
+          </tr>
+          <tr data-item data-risk="low" data-blocks="no">
+            <td><label class="pick"><input type="checkbox" class="needs-js" value="C1">C1</label></td>
+            <td><a href="#C1">[What changes, in one line.]</a></td><td><span class="rk"></span></td><td>[Small | Medium | Large]</td><td><span class="bl"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel approve needs-js">
+      <div aria-live="polite"><span id="approval-hint"><span lang="en">Tick what you approve, then send the line to your agent.</span><span lang="ar">علّم على اللي موافق عليه، وابعت السطر للـ agent.</span></span><code id="approval" hidden></code></div>
+      <button type="button" class="tool" id="approve-blockers"><span lang="en">Tick what blocks launch</span><span lang="ar">علّم على اللي بيمنع الإطلاق</span></button>
+      <button type="button" class="tool" id="approval-copy" disabled><span lang="en">Copy</span><span lang="ar">نسخ</span></button>
+    </div>
+    <p class="note" style="margin-block-start:10px"><span lang="en">Small: one change in one place. Medium: several files, or a migration. Large: a redesign, an app release, or work outside the repo.</span><span lang="ar">صغير: تغيير واحد في مكان واحد. متوسط: كذا ملف أو migration. كبير: إعادة تصميم، أو إصدار جديد للتطبيق، أو شغل برة الـ repo.</span></p>
+  </section>
+
+  <p class="part-name"><span lang="en">The project</span><span lang="ar">المشروع</span></p>
 
   <section id="features">
     <div class="head"><h2><span lang="en">Features</span><span lang="ar">المميزات</span></h2></div>
@@ -717,7 +1108,17 @@
   </section>
 
   <section id="quality">
-    <div class="head"><h2><span lang="en">Code health</span><span lang="ar">صحة الكود</span></h2><span class="opt"><span lang="en">optional</span><span lang="ar">اختياري</span></span></div>
+    <div class="head"><h2><span lang="en">Code health</span><span lang="ar">صحة الكود</span></h2></div>
+    <h3 style="margin-block:18px 4px"><span lang="en">Dependencies that need attention</span><span lang="ar">Dependencies محتاجة اهتمام</span></h3>
+    <p class="note more" style="margin-block-end:10px">[The scan that ran, its date, and how many packages are up to date.]</p>
+    <div class="panel scroll" style="margin-block-end:22px">
+      <table>
+        <thead><tr><th><span lang="en">Package</span><span lang="ar">الحزمة</span></th><th><span lang="en">Current</span><span lang="ar">الحالي</span></th><th><span lang="en">Latest</span><span lang="ar">الأحدث</span></th><th><span lang="en">Known issue</span><span lang="ar">مشكلة معروفة</span></th><th><span lang="en">Upgrade</span><span lang="ar">الترقية</span></th></tr></thead>
+        <tbody>
+          <tr data-item><td><code>[package]</code></td><td>[1.2.0]</td><td>[2.0.1]</td><td>[advisory and severity, or none]</td><td>[patch | minor | major]</td></tr>
+        </tbody>
+      </table>
+    </div>
     <div class="cols">
       <div>
         <h3 style="margin-block-end:10px"><span lang="en">Tests by area</span><span lang="ar">الاختبارات لكل جزء</span></h3>
@@ -735,37 +1136,6 @@
         </div>
       </div>
     </div>
-  </section>
-
-  <section id="risks">
-    <div class="head"><h2><span lang="en">Risks and gaps</span><span lang="ar">المخاطر والثغرات</span></h2></div>
-    <p class="lede more">[Worst first. ✓ marks a finding re-checked in the code while drawing this page.]</p>
-    <div class="tally needs-js" id="tally" aria-hidden="true"></div>
-    <div class="chips needs-js" data-filter="sev" aria-label="Severity">
-      <button type="button" class="chip" data-value="high" aria-pressed="false"><span class="dot" style="--c:var(--red)"></span><span lang="en">High</span><span lang="ar">عالية</span> <span data-count="high"></span></button>
-      <button type="button" class="chip" data-value="medium" aria-pressed="false"><span class="dot" style="--c:var(--amber)"></span><span lang="en">Medium</span><span lang="ar">متوسطة</span> <span data-count="medium"></span></button>
-      <button type="button" class="chip" data-value="low" aria-pressed="false"><span class="dot" style="--c:var(--green)"></span><span lang="en">Low</span><span lang="ar">منخفضة</span> <span data-count="low"></span></button>
-    </div>
-    <details class="risk" data-item data-sev="high">
-      <summary>
-        <span class="sev"><span lang="en">High</span><span lang="ar">عالية</span></span>
-        <span class="what">[What is wrong, in one sentence.]</span>
-        <span class="checked">✓ <span lang="en">checked</span><span lang="ar">اتأكد</span></span>
-      </summary>
-      <div class="body">
-        <span class="path where-s">[path/to/file.py:42]</span>
-        <pre class="evidence more">[two or three lines of code that show it — never secrets]</pre>
-        <p class="fix">[The fix.]</p>
-      </div>
-    </details>
-    <details class="risk" data-item data-sev="medium">
-      <summary><span class="sev"><span lang="en">Medium</span><span lang="ar">متوسطة</span></span><span class="what">[Finding.]</span><span></span></summary>
-      <div class="body"><span class="path where-s">[path]</span><p class="fix">[Fix.]</p></div>
-    </details>
-    <details class="risk" data-item data-sev="low">
-      <summary><span class="sev"><span lang="en">Low</span><span lang="ar">منخفضة</span></span><span class="what">[Finding.]</span><span></span></summary>
-      <div class="body"><span class="path where-s">[path]</span><p class="fix">[Fix.]</p></div>
-    </details>
   </section>
 
   <section id="runbook">
@@ -799,7 +1169,7 @@
 
   <section id="next">
     <div class="head"><h2><span lang="en">Next steps</span><span lang="ar">الخطوات التالية</span></h2></div>
-    <p class="lede more">[Plan storyboards: the build order. Project storyboards: the recommended fixes, in order.]</p>
+    <p class="lede more">[Plan storyboards: the build order. Project storyboards: what comes after the fix plan, or delete this section.]</p>
     <ol class="phases">
       <li><h3>[Phase name]</h3><ul><li>[Scope item]</li><li>[Scope item]</li></ul><p class="done"><span lang="en">Done when:</span><span lang="ar">تكتمل لما:</span> [a check anyone can run]</p></li>
       <li><h3>[Phase name]</h3><ul><li>[Scope item]</li></ul><p class="done"><span lang="en">Done when:</span><span lang="ar">تكتمل لما:</span> [check]</p></li>
@@ -839,9 +1209,27 @@
   $$("button[data-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); save("lang", b.dataset.lang); }); });
   setLang(d.lang);
 
+  // A link to a finding or a check shows it, even when it is closed or filtered out.
+  function reveal(hash) {
+    var t = hash && hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!t) return;
+    t.classList.remove("is-hidden");
+    if (t.tagName === "DETAILS") t.open = true;
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) reveal(a.getAttribute("href"));
+  });
+  addEventListener("hashchange", function () { reveal(location.hash); });
+  reveal(location.hash);
+
   // Search and filters share one pass, so a match is never hidden by a closed or filtered parent.
   var items = $$("[data-item]"), filters = {};
-  items.forEach(function (el) { el._text = el.textContent.toLowerCase(); });
+  // Status and severity words are drawn by CSS, so add their values for "fail" or "critical" to match.
+  items.forEach(function (el) {
+    var done = /^(pass|na)$/.test(el.getAttribute("data-check"));
+    el._text = [el.textContent, el.getAttribute("data-check"), done ? "" : el.getAttribute("data-risk")].join(" ").toLowerCase();
+  });
   function apply() {
     var term = (q && q.value || "").trim().toLowerCase(), shown = 0;
     items.forEach(function (el) {
@@ -884,14 +1272,67 @@
     });
   });
 
-  // Risk tally
+  // Counts on the chips, the severity bar, and the twenty checks at a glance.
+  var OPEN = '.risk:not([data-state="fixed"])';
+  function count(sel) { return $$(sel).length; }
+  $$("[data-count]").forEach(function (c) {
+    var v = c.dataset.count;
+    c.textContent = count(OPEN + '[data-sev="' + v + '"], ' + OPEN + '[data-kind="' + v + '"], .checks [data-check="' + v + '"]');
+  });
   var tally = $("#tally");
   if (tally) {
-    ["high", "medium", "low"].forEach(function (s) {
-      var n = $$('.risk[data-sev="' + s + '"]').length, c = $('[data-count="' + s + '"]');
-      if (c) c.textContent = n;
+    ["critical", "high", "medium", "low"].forEach(function (s) {
+      var n = count(OPEN + '[data-sev="' + s + '"]');
       if (n) { var bar = document.createElement("span"); bar.className = s; bar.style.setProperty("--n", n); tally.appendChild(bar); }
     });
+  }
+  var strip = $("#strip"), totals = $("#totals");
+  if (strip) $$(".checks > li").forEach(function (row) {
+    var a = document.createElement("a"), no = document.createElement("b"), name = document.createElement("span"), st = document.createElement("span");
+    a.href = "#" + row.id; a.setAttribute("data-check", row.getAttribute("data-check"));
+    no.textContent = $(".no", row).textContent;
+    name.className = "sr"; $$("h3 > *", row).forEach(function (n) { name.appendChild(n.cloneNode(true)); });
+    st.className = "st"; name.appendChild(st);
+    a.addEventListener("mouseenter", function () { a.title = $("h3", row).innerText; });
+    a.appendChild(no); a.appendChild(name); strip.appendChild(a);
+  });
+  if (totals) ["pass", "partial", "fail", "unknown", "na"].forEach(function (v) {
+    var n = count('.checks [data-check="' + v + '"]'); if (!n) return;
+    var t = document.createElement("span"), b = document.createElement("b"), st = document.createElement("span");
+    t.setAttribute("data-check", v); b.textContent = n; st.className = "st"; t.appendChild(b); t.appendChild(st); totals.appendChild(t);
+  });
+
+  // The card can't say ready while a Critical or High finding or check is still open.
+  var card = $(".launch"), blockers = 0;
+  ["critical", "high"].forEach(function (s) {
+    blockers += count(OPEN + '[data-sev="' + s + '"]');
+    blockers += count('.checks > li[data-risk="' + s + '"]:not([data-check="pass"]):not([data-check="na"])');
+  });
+  if (card && blockers) card.setAttribute("data-verdict", "not-yet");
+
+  // Fix plan: the ticked findings become the reply to send.
+  var picks = $$(".pick input"), line = $("#approval"), copyLine = $("#approval-copy");
+  function approval() {
+    if (!line) return;
+    var ids = picks.filter(function (p) { return p.checked; }).map(function (p) { return p.value; }), ar = d.lang === "ar";
+    line.textContent = ids.length ? (ar ? "صلّح " : "Fix ") + ids.join(ar ? "، " : ", ") : "";
+    line.hidden = copyLine.disabled = !ids.length;
+    $("#approval-hint").hidden = !!ids.length;
+  }
+  if (line) {
+    picks.forEach(function (p) { p.addEventListener("change", approval); });
+    $$("button[data-lang]").forEach(function (b) { b.addEventListener("click", approval); });
+    $("#approve-blockers").addEventListener("click", function () {
+      picks.forEach(function (p) { if (p.closest('[data-blocks="yes"]')) p.checked = true; });
+      approval();
+    });
+    copyLine.addEventListener("click", function () {
+      var label = copyLine.innerHTML;
+      navigator.clipboard.writeText(line.textContent).then(function () {
+        copyLine.textContent = d.lang === "ar" ? "اتنسخ" : "Copied"; setTimeout(function () { copyLine.innerHTML = label; }, 1400);
+      });
+    });
+    approval();
   }
 
   // Compact and print

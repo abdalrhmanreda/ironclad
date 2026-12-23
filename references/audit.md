@@ -12,8 +12,8 @@ nobody asked for, and no rewriting working code to make it cleaner.
 
 Read the README, the package manifest, the config and deployment files, and
 the entry points. If the project already has a storyboard, read it and reuse
-what still holds. The audit does not require building one. Then tell the
-user:
+what still holds. If not, build one as you go: the findings are reported in
+it (storyboard.md). Then tell the user:
 
 - **Stack:** language, framework, package manager.
 - **Purpose:** what the app does, in one or two sentences.
@@ -63,10 +63,13 @@ For each finding give:
 
 **Severity:**
 
-- **Critical:** exploitable now, or data loss.
-- **High:** exploitable under realistic conditions.
+- **Critical:** exploitable now, or losing data now.
+- **High:** exploitable under realistic conditions, or one routine mistake
+  away from losing data or taking production down.
 - **Medium:** a weakness that needs another failure to matter.
 - **Low:** hygiene.
+
+Design findings use the scale in product-design.md.
 
 **Confidence:**
 
@@ -84,18 +87,20 @@ gets one line saying so.
 
 This is the priority. Spend most of the effort here, against security.md.
 
-- **Hardcoded secrets** in code or committed config: keys, tokens,
-  passwords. Name the file, line and variable, never the value. For each
-  one, check git history (`git log -p -S '<variable name>'`) and tell the
-  user it needs rotating. Deleting the line doesn't fix a leaked key.
-- **Injection** from missing input validation: SQL, shell commands, XSS,
-  path traversal. Trace the input from where it enters to where it is used.
-- **Auth and authorization** on protected routes and actions, including
-  whether one user can reach another user's data by changing an id.
-- **Sensitive data** in logs, `localStorage`, URLs or error responses.
-- **Unsafe execution and web settings:** `eval` or raw HTML with untrusted
-  input, CORS open to any origin with credentials, missing CSRF protection
-  on cookie-authenticated writes.
+Run the twenty checks in launch-audit.md. Each Fail or Partial becomes an `S`
+finding that names its check. Then look for what the twenty don't cover:
+
+- **Other injection:** shell commands, path traversal, and server-side
+  requests to a URL the user controls. Trace the input from where it enters
+  to where it is used.
+- **Sensitive data** in logs, URLs, analytics or third-party calls.
+- **Unsafe execution and web settings:** `eval` or templates built from
+  untrusted input, CORS open to any origin with credentials, redirects to a
+  URL taken from user input.
+
+For a hardcoded secret, check whether it is in git history without printing
+it (`git log --oneline -S '<variable name>'`), and tell the user it needs
+rotating. Deleting the line doesn't fix a leaked key.
 
 ### 2. Dependencies
 
@@ -137,8 +142,10 @@ help and docs instead.
 
 ### End of Pass 1
 
-Close with a short list of what you would fix first and why. Propose a
-branch name for the fixes in the same message: asking for an audit with
+Put the findings in the storyboard: the twenty checks, the findings, the
+design review and the fix plan each have a section. In the chat, give the
+launch verdict, the number of findings by severity, and a short list of what
+you would fix first and why. Propose a branch name for the fixes in the same message: asking for an audit with
 fixes is asking for that branch, so the user's approval covers it (rule 1
 in SKILL.md). Then stop and wait for the user to approve findings by number.
 

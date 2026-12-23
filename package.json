@@ -1,7 +1,7 @@
 {
   "name": "ironclad-mcp",
-  "version": "0.3.0",
-  "description": "A senior software engineer and a senior product designer for AI coding agents, on any stack, as a skill and an MCP server: storyboard-first workflow, git discipline, idempotency, rate limits, security, data operations, product design review, audits, and stack notes for web and Flutter.",
+  "version": "0.4.0",
+  "description": "A senior software engineer and a senior product designer for AI coding agents, on any stack, as a skill and an MCP server: storyboard-first workflow, git discipline, idempotency, rate limits, security, data operations, product design review, audits, a 20-check pre-launch security audit, and stack notes for web and Flutter.",
   "type": "module",
   "bin": {
     "ironclad-mcp": "mcp/server.js"

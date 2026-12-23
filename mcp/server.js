@@ -80,7 +80,7 @@ server.registerTool(
       "Return the ironclad standards for one topic. Call it before acting on that topic: " +
       "'overview' (start here), 'storyboard', 'git-workflow', 'engineering', 'idempotency', " +
       "'debounce-throttle', 'security', 'data-ops', 'design-patterns', 'product-design', " +
-      "'audit', 'web', 'flutter', 'checklists'.",
+      "'audit', 'launch-audit', 'web', 'flutter', 'checklists'.",
     inputSchema: { topic: z.enum(TOPICS).describe("Which standard to read.") },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -106,7 +106,8 @@ server.registerTool(
     title: "ironclad storyboard template",
     description:
       "Return the self-contained storyboard template (HTML, CSS and a small inline script: " +
-      "themes, search, filters, print), set up for English ('en'), Arabic, right to left " +
+      "themes, search, filters, print): a full report (launch verdict, twenty security checks, " +
+      "findings, design review, fix plan) and the map of the project, set up for English ('en'), Arabic, right to left " +
       "('ar'), or both with a language switch ('both'). Ask the user which first if they " +
       "haven't said. Read the 'storyboard' guide for what goes in each section.",
     inputSchema: {
@@ -192,7 +193,9 @@ server.registerPrompt(
   "storyboard_project",
   {
     title: "Storyboard this project",
-    description: "Map the current codebase and present it as an HTML storyboard.",
+    description:
+      "Map and review the current codebase, and present both as one HTML storyboard: the launch " +
+      "verdict, twenty security checks, findings, design review and fix plan, then how the project works.",
     argsSchema: { language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first.") },
   },
   ({ language }) =>
@@ -205,9 +208,16 @@ server.registerPrompt(
         "(ironclad_storyboard_template with 'en', 'ar' or 'both'),",
         "with every section the storyboard guide lists. Read the code, don't guess,",
         "and cite file paths. No secrets, real IPs or customer data.",
-        "Ask before adding the page to the repository.",
+        "Run every review the guide names and put the results on the page: the launch",
+        "audit, the codebase audit and the design review. Read the security and",
+        "product-design guides for them (ironclad_guide). Change no code: I approve",
+        "fixes by number afterwards. Ask before adding the page to the repository.",
         "",
         references.storyboard,
+        "",
+        references["launch-audit"],
+        "",
+        references.audit,
       ].join("\n"),
     ),
 );
@@ -284,9 +294,43 @@ server.registerPrompt(
         scope ? `Cover this first: ${scope}.` : "Cover the whole repository.",
         "Audit this codebase as the audit guide says: context first, then Pass 1 with",
         "numbered findings and no code changes. Stop after Pass 1 and wait for me to",
-        "approve findings by number before fixing anything.",
+        "approve findings by number before fixing anything. The findings go in the",
+        "storyboard: read the storyboard guide for it (ironclad_guide).",
         "",
         references.audit,
+        "",
+        references["launch-audit"],
+        "",
+        references.security,
+      ].join("\n"),
+    ),
+);
+
+server.registerPrompt(
+  "launch_audit",
+  {
+    title: "ironclad launch audit",
+    description:
+      "Check the app against twenty security checks before launch: a status with evidence for each, " +
+      "a fix plan, and a verdict (ready, or not yet). Changes nothing until I approve fixes by number.",
+    argsSchema: {
+      launch: z.string().optional().describe("Optional launch date, or anything the code can't show (hosting, provider settings)."),
+      language: z.string().optional().describe("Arabic, English or both. Left empty, the agent asks first."),
+    },
+  },
+  ({ launch, language }) =>
+    userPrompt(
+      [
+        "Follow the ironclad standards below.",
+        languageLine(language),
+        launch ? `About the launch: ${launch}.` : "Ask me only for what you can't see in the code.",
+        "Run the launch audit on this codebase: all twenty checks, in order, each with a",
+        "status and evidence. Report it in the storyboard (read the storyboard guide with",
+        "ironclad_guide, start from ironclad_storyboard_template, and update the page if the",
+        "project already has one), then give me the verdict and what must be fixed first.",
+        "Change no file until I approve fixes by number.",
+        "",
+        references["launch-audit"],
         "",
         references.security,
       ].join("\n"),

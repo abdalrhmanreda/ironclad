@@ -37,6 +37,16 @@
       are idempotent
 - [ ] New env vars are set on the server before the deploy needs them
 
+## Before launch
+
+- [ ] All twenty checks in launch-audit.md have a status and evidence
+- [ ] No Critical or High finding is open, and nothing that could be one is
+      still at Need info
+- [ ] Every secret ever committed has been revoked and replaced
+- [ ] The checks that failed were run again after the fixes
+- [ ] The daily database backup runs, and a restore was tried
+- [ ] The storyboard shows the final statuses and the verdict
+
 ## After deploy
 
 - [ ] Every CI and deploy job reported with its result

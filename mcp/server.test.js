@@ -1,6 +1,6 @@
 // Starts the real server over stdio and talks to it as an MCP client would.
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -59,6 +59,7 @@ test("checklist returns one section per stage", async () => {
   assert.doesNotMatch(body, /## New project/);
   assert.equal((await call("ironclad_checklist", { stage: "flutter-release" })).error, false);
   assert.match((await call("ironclad_checklist", { stage: "design-review" })).body, /^## Design review/);
+  assert.match((await call("ironclad_checklist", { stage: "before-launch" })).body, /^## Before launch/);
 });
 
 test("storyboard template is a whole HTML page", async () => {
@@ -94,6 +95,26 @@ test("storyboard template is self-contained and safe to open anywhere", async ()
   assert.equal(en, ar);
 });
 
+test("storyboard template carries the twenty launch checks, none of them passed by default", async () => {
+  const guide = readFileSync(join(here, "..", "references", "launch-audit.md"), "utf8");
+  const checks = [...guide.matchAll(/^### (\d\d)\. (.+)$/gm)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(checks.map(([n]) => n), Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, "0")));
+
+  const { body } = await call("ironclad_storyboard_template");
+  const rows = [...body.matchAll(/<li data-item data-check="(\w+)"[^>]* id="check-(\d\d)">[\s\S]*?<h3><span lang="en">([^<]+)<\/span><span lang="ar">[^<]+<\/span><\/h3>/g)];
+  assert.deepEqual(rows.map((m) => [m[2], m[3]]), checks, "rows and launch-audit.md name the same checks");
+  assert.ok(rows.every((m) => m[1] === "unknown"), "an unfilled check must not look passed");
+  assert.match(body, /class="launch" data-verdict="not-yet"/);
+  // Every finding in the fix plan exists, so ticking it approves something real.
+  const ids = [...body.matchAll(/<details class="risk"[^>]* id="([^"]+)"/g)].map((m) => m[1]);
+  const plan = [...body.matchAll(/<input type="checkbox"[^>]* value="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(plan, ids);
+  // One rule everywhere: Critical and High block the launch, the rest don't.
+  for (const [, risk, blocks] of body.matchAll(/<tr data-item data-risk="(\w+)" data-blocks="(\w+)"/g)) {
+    assert.equal(blocks, ["critical", "high"].includes(risk) ? "yes" : "no", risk);
+  }
+});
+
 test("search finds rules across topics", async () => {
   const { body } = await call("ironclad_search", { query: "idempotency-key" });
   assert.match(body, /^idempotency:\d+:/m);
@@ -113,7 +134,7 @@ test("resources list every reference and read them", async () => {
 
 test("prompts carry the standards and their arguments", async () => {
   const { prompts } = await client.listPrompts();
-  assert.deepEqual(prompts.map((p) => p.name).sort(), ["audit", "design_review", "review", "storyboard_plan", "storyboard_project"]);
+  assert.deepEqual(prompts.map((p) => p.name).sort(), ["audit", "design_review", "launch_audit", "review", "storyboard_plan", "storyboard_project"]);
 
   const plan = await client.getPrompt({ name: "storyboard_plan", arguments: { idea: "A bus tracking app" } });
   assert.match(plan.messages[0].content.text, /A bus tracking app/);
@@ -124,6 +145,17 @@ test("prompts carry the standards and their arguments", async () => {
   const arabic = await client.getPrompt({ name: "storyboard_project", arguments: { language: "Arabic" } });
   assert.match(arabic.messages[0].content.text, /Work in Arabic/);
   assert.doesNotMatch(arabic.messages[0].content.text, /ask me:/);
+  // A project storyboard is a full report: it carries the audits, not only the map.
+  assert.match(arabic.messages[0].content.text, /^# Storyboards/m);
+  assert.match(arabic.messages[0].content.text, /^# Launch audit/m);
+  assert.match(arabic.messages[0].content.text, /^# Audit/m);
+
+  const launch = await client.getPrompt({ name: "launch_audit", arguments: { launch: "1 March, managed hosting" } });
+  const launchText = launch.messages[0].content.text;
+  assert.match(launchText, /^# Launch audit/m);
+  assert.match(launchText, /### 20\. Git history and leaked secrets/);
+  assert.match(launchText, /About the launch: 1 March, managed hosting\./);
+  assert.match(launchText, /Arabic, English, or both\?/);
 
   const review = await client.getPrompt({ name: "review", arguments: { focus: "security" } });
   assert.match(review.messages[0].content.text, /# Security/);
@@ -134,6 +166,7 @@ test("prompts carry the standards and their arguments", async () => {
   assert.match(auditText, /# Audit/);
   assert.match(auditText, /## Pass 1: find and report/);
   assert.match(auditText, /# Security/);
+  assert.match(auditText, /^# Launch audit/m);
   assert.match(auditText, /Cover this first: src\/auth\./);
   assert.match(auditText, /Arabic, English, or both\?/);
   assert.match(auditText, /### 6\. Product design/);

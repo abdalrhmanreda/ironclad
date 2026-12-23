@@ -8,10 +8,18 @@ secure, verified and usable:
 - **Arabic, English, or both.** The first thing the agent asks is which
   language you want. Plans, storyboards and reports follow your answer; code
   stays in English.
-- **Storyboard first.** On an unfamiliar codebase, the agent maps it and hands
-  you a modern HTML page explaining every feature, the architecture, the data,
-  the journeys and the risks. On a new project it storyboards the plan before
-  writing code.
+- **Storyboard first, and it's a full report.** On an unfamiliar codebase, the
+  agent maps it, reviews it, and hands you one modern HTML page: a launch
+  verdict, twenty security checks, every finding with its fix, a design
+  review and a fix plan, then every feature, the architecture, the data and
+  the journeys. Tick the fixes you approve and the page writes the reply. On
+  a new project it storyboards the plan before writing code.
+- **Launch audit.** Twenty security checks before real users arrive:
+  sign-in, secrets, database rules, injection, prices, access control, IDOR,
+  webhooks, uploads, prompt injection, leaked secrets in git history and
+  more. Each one gets a status with evidence, and what the agent can't see is
+  "need info", never a pass. It ends with a verdict: ready, or not yet and
+  exactly what to fix first.
 - **Git discipline.** No surprise branches, no stranded commits, no pushes to
   deploying branches without a yes, and a clear git report at the end of every
   task.
@@ -70,9 +78,10 @@ references/
   flutter.md              stack notes: Flutter structure, networking, security, UI, release
   product-design.md       design review with or without a design file: flows, states, a11y, copy
   audit.md                two-pass codebase audit: numbered findings, then approved fixes
-  checklists.md           new project, commit, push, deploy, data change, release
-assets/storyboard.html    storyboard template: English, Arabic (RTL) or both,
-                          light/dark, search, filters, print
+  launch-audit.md         twenty security checks before launch, and a verdict
+  checklists.md           new project, commit, push, launch, deploy, data change, release
+assets/storyboard.html    storyboard template: the full report and the project map, in
+                          English, Arabic (RTL) or both, light/dark, search, filters, print
 mcp/server.js             the MCP server
 docs/index.html           the landing page (GitHub Pages)
 ```
@@ -146,12 +155,12 @@ args = ["-y", "github:abdalrhmanreda/ironclad"]
 
 | Kind | Name | Use |
 | --- | --- | --- |
-| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `product-design`, `audit`, `flutter`… |
-| Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `after-deploy`, `data-change`, `security-review`, `design-review`, `flutter-release`, `end-of-task` |
+| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `product-design`, `audit`, `launch-audit`, `flutter`… |
+| Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `before-launch`, `after-deploy`, `data-change`, `security-review`, `design-review`, `flutter-release`, `end-of-task` |
 | Tool | `ironclad_storyboard_template(language)` | The HTML template, set up for `en`, `ar` or `both` |
 | Tool | `ironclad_search(query)` | Every rule that mentions a word |
 | Resource | `ironclad://skill`, `ironclad://references/{topic}`, `ironclad://assets/storyboard.html` | The same files, for clients that read resources |
-| Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)`, `audit(scope, language)`, `design_review(design, language)` | Ready-made starts. `review` checks the current change; `audit` runs the two-pass audit on the whole codebase; `design_review` reviews the product as a senior designer, with or without a design file. Leave `language` empty and the agent asks first |
+| Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)`, `audit(scope, language)`, `launch_audit(launch, language)`, `design_review(design, language)` | Ready-made starts. `storyboard_project` maps and reviews the codebase; `review` checks the current change; `audit` runs the two-pass audit on the whole codebase; `launch_audit` runs the twenty checks and gives a verdict; `design_review` reviews the product as a senior designer, with or without a design file. Leave `language` empty and the agent asks first |
 
 To make an agent use it on every task, add this to the project's `AGENTS.md`
 or `CLAUDE.md`:
@@ -168,6 +177,7 @@ Follow the ironclad standards. Before your first change in this repo, call
 - "I want to build a bus tracking app for schools. Storyboard it first."
 - "Review this change with ironclad, focus on security."
 - "Audit this codebase with ironclad. Report first, fix only what I approve."
+- "We launch next week. Run the launch audit and tell me if we're ready."
 - "Review the design of this app. There's no design file, just what's built."
 - "Move these tables from staging to production without duplicates."
 
@@ -205,9 +215,16 @@ or a real review finding, says *why*, and is short enough to follow.
 
 - **عربي أو إنجليزي أو الاتنين:** أول حاجة الـ agent بيسألها: عربي، إنجليزي، ولا
   الاتنين؟ وبعدها كل الخطط والستوري بورد والتقارير بلغتك، والكود يفضل بالإنجليزي.
-- **الـ Storyboard الأول:** لما الـ agent يدخل على مشروع، يفهمه ويعملك صفحة HTML
-  بتصميم حديث فيها كل الـ features والـ architecture والداتا والمخاطر. ولو مشروع
-  جديد، يعمل storyboard للخطة قبل أي كود.
+- **الـ Storyboard الأول، وهو تقرير كامل:** لما الـ agent يدخل على مشروع، يفهمه
+  ويراجعه ويعملك صفحة HTML واحدة: جاهز للإطلاق ولا لأ، وعشرين فحص أمان، وكل
+  ملاحظة بالحل بتاعها، ومراجعة الديزاين، وخطة الإصلاح، وبعدها كل الـ features
+  والـ architecture والداتا. علّم على اللي موافق عليه والصفحة تكتبلك الرد. ولو
+  مشروع جديد، يعمل storyboard للخطة قبل أي كود.
+- **فحص الإطلاق (Launch audit):** عشرين فحص أمان قبل ما المستخدمين يدخلوا: تسجيل
+  الدخول، الأسرار، قواعد الداتابيز، الـ injection، الأسعار، الصلاحيات، الـ IDOR،
+  الـ webhooks، رفع الملفات، الـ prompt injection، والأسرار المسربة في تاريخ git
+  وغيرهم. كل فحص بحالة ودليل، واللي الـ agent مش شايفه يبقى "محتاج معلومة"
+  وعمره ما يتحسب سليم. وفي الآخر: جاهز، أو لسه وإيه اللي يتصلح الأول بالظبط.
 - **انضباط في git:** مفيش فروع من غير ما تطلب، ومفيش commits متسابة من غير push،
   ومفيش push على فرع بيعمل deploy من غير موافقتك.
 - **شغل متحقق منه:** بيشغل نفس فحوصات الـ CI قبل ما يقول خلصت.
