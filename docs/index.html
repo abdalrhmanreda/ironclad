@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ironclad · Engineering and security standards for AI coding agents</title>
-<meta name="description" content="One skill and MCP server that makes Claude, Codex, Cursor and other AI agents work as a senior software engineer and a senior product designer on any stack: storyboard first, keep git clean, verify their work, review the design, and build secure, idempotent, usable software. Arabic and English.">
+<meta name="description" content="One skill and MCP server that makes Claude, Codex, Antigravity, Cursor and other AI agents work as a senior software engineer and a senior product designer on any stack: storyboard first, keep git clean, verify their work, review the design, and build secure, idempotent, usable software. Arabic and English.">
 <meta property="og:title" content="ironclad">
 <meta property="og:description" content="Engineering and security standards for AI coding agents. Skill + MCP server. Arabic and English.">
 <meta property="og:type" content="website">
@@ -89,6 +89,8 @@
   .cmd { display: flex; align-items: center; gap: 12px; background: var(--bg-2); border: 1px solid var(--line);
     border-radius: 14px; padding: 12px 12px 12px 18px; }
   .cmd + .cmd { margin-block-start: 10px; }
+  .install .other { margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+  .install .other a { color: var(--molten-2); }
   .cmd .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--steel);
     min-width: 46px; }
   .cmd code { flex: 1; font-size: 14px; color: var(--text); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
@@ -265,8 +267,8 @@
   <div class="hero">
     <div class="wrap">
       <span class="pill"><b>Skill + MCP</b>
-        <span lang="en">Claude · Codex · Cursor · any MCP client</span>
-        <span lang="ar">Claude · Codex · Cursor · أي MCP client</span>
+        <span lang="en">Claude · Codex · Antigravity · Cursor · any MCP client</span>
+        <span lang="ar">Claude · Codex · Antigravity · Cursor · أي MCP client</span>
       </span>
       <h1>
         <span lang="en">Your AI agent, as a <span class="heat">senior engineer</span> and <span class="heat">designer</span>.</span>
@@ -292,10 +294,11 @@
           <code id="c-skill"><span class="p">$ </span>git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironclad</code>
           <button class="copy" type="button" data-copy="c-skill">Copy</button>
         </div>
+        <p class="other"><span lang="en">These two are for Claude Code. <a href="#install">Codex, Antigravity, Cursor and the rest</a></span><span lang="ar">السطرين دول لـ Claude Code بس. لو بتستخدم <a href="#install">Codex أو Antigravity أو Cursor أو غيرهم</a>، التسطيب تحت.</span></p>
       </div>
 
       <div class="works" aria-label="Works with">
-        <span>Claude Code</span><span>Claude Desktop</span><span>Codex</span><span>Cursor</span><span>VS Code</span><span>Windsurf</span>
+        <span>Claude Code</span><span>Claude Desktop</span><span>Codex</span><span>Antigravity</span><span>Cursor</span><span>VS Code</span><span>Windsurf</span>
       </div>
     </div>
   </div>
@@ -443,9 +446,11 @@
 
       <div class="tabs" role="tablist" aria-label="Client">
         <button role="tab" aria-selected="true" aria-controls="t-cc" id="b-cc">Claude Code</button>
+        <button role="tab" aria-selected="false" aria-controls="t-codex" id="b-codex" tabindex="-1">Codex</button>
+        <button role="tab" aria-selected="false" aria-controls="t-agy" id="b-agy" tabindex="-1">Antigravity</button>
         <button role="tab" aria-selected="false" aria-controls="t-json" id="b-json" tabindex="-1">Claude Desktop · Cursor · Windsurf</button>
         <button role="tab" aria-selected="false" aria-controls="t-vs" id="b-vs" tabindex="-1">VS Code</button>
-        <button role="tab" aria-selected="false" aria-controls="t-codex" id="b-codex" tabindex="-1">Codex</button>
+        <button role="tab" aria-selected="false" aria-controls="t-any" id="b-any" tabindex="-1"><span lang="en">All of them</span><span lang="ar">كلهم مع بعض</span></button>
       </div>
       <div class="code" role="tabpanel" id="t-cc" aria-labelledby="b-cc">
         <div class="file">terminal</div>
@@ -488,8 +493,28 @@ git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironcl
 command = <span class="s">"npx"</span>
 args = [<span class="s">"-y"</span>, <span class="s">"github:abdalrhmanreda/ironclad"</span>]
 
-<span class="c"># or as a skill</span>
-<span class="c"># git clone https://github.com/abdalrhmanreda/ironclad.git ~/.codex/skills/ironclad</span></pre>
+<span class="c"># or as a skill; call it with $ironclad</span>
+<span class="c"># git clone https://github.com/abdalrhmanreda/ironclad.git ~/.agents/skills/ironclad</span></pre>
+      </div>
+      <div class="code" role="tabpanel" id="t-agy" aria-labelledby="b-agy" hidden>
+        <div class="file">terminal</div>
+        <button class="copy" type="button" data-copy="p-agy">Copy</button>
+<pre id="p-agy"><span class="c"># MCP server, for the IDE, the app and the CLI</span>
+agy mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
+
+<span class="c"># or as a skill, for every project</span>
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.gemini/config/skills/ironclad</pre>
+      </div>
+      <div class="code" role="tabpanel" id="t-any" aria-labelledby="b-any" hidden>
+        <div class="file">terminal</div>
+        <button class="copy" type="button" data-copy="p-any">Copy</button>
+<pre id="p-any"><span class="c"># one copy: Codex, Cursor, Gemini CLI, GitHub Copilot and OpenCode read it here</span>
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.agents/skills/ironclad
+
+<span class="c"># Claude Code and Antigravity read their own folders, so link them to it</span>
+mkdir -p ~/.claude/skills ~/.gemini/config/skills
+ln -s ~/.agents/skills/ironclad ~/.claude/skills/ironclad
+ln -s ~/.agents/skills/ironclad ~/.gemini/config/skills/ironclad</pre>
       </div>
 
       <div class="tools">

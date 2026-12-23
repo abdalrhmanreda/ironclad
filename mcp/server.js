@@ -3,9 +3,9 @@
  * ironclad MCP server.
  *
  * Serves the ironclad standards to any MCP client (Claude Code, Claude
- * Desktop, Codex, Cursor, Windsurf…) over stdio. The skill files are the
- * single source of truth: this server reads them from the package at start
- * and never keeps a second copy of the text.
+ * Desktop, Codex, Antigravity, Cursor, Windsurf…) over stdio. The skill
+ * files are the single source of truth: this server reads them from the
+ * package at start and never keeps a second copy of the text.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";

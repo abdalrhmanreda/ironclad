@@ -2,8 +2,8 @@
 
 **A senior software engineer and a senior product designer for your AI
 agent, on any stack.** One skill, also served as an MCP server, that makes
-Claude, Codex, Cursor and other agents build software that is correct,
-secure, verified and usable:
+Claude, Codex, Antigravity, Cursor and other agents build software that is
+correct, secure, verified and usable:
 
 - **Arabic, English, or both.** The first thing the agent asks is which
   language you want. Plans, storyboards and reports follow your answer; code
@@ -88,22 +88,41 @@ docs/index.html           the landing page (GitHub Pages)
 
 ## Install as a skill
 
-**Claude Code** (all projects):
+It's a plain `SKILL.md` folder, so any agent that supports skills can load it.
+Clone it into the folder your tool reads, for all your projects:
+
+| Tool | Folder |
+| --- | --- |
+| Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode | `~/.agents/skills/ironclad` |
+| Antigravity (IDE, app and CLI) | `~/.gemini/config/skills/ironclad` |
+| Claude Code | `~/.claude/skills/ironclad` |
 
 ```bash
-git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironclad
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.agents/skills/ironclad
 ```
 
-For one project only, clone it into `.claude/skills/ironclad` inside that
-project instead.
-
-**Codex CLI:**
+**Using more than one?** Keep that one copy and link the others to it, so one
+pull updates them all:
 
 ```bash
-git clone https://github.com/abdalrhmanreda/ironclad.git ~/.codex/skills/ironclad
+mkdir -p ~/.claude/skills ~/.gemini/config/skills
+ln -s ~/.agents/skills/ironclad ~/.claude/skills/ironclad
+ln -s ~/.agents/skills/ironclad ~/.gemini/config/skills/ironclad
 ```
 
-Update later with `git -C <path> pull`.
+If one of those folders already has ironclad, keep it and link the others to
+it instead. On Windows, clone it into each folder.
+
+**For one project only,** clone it into `.agents/skills/ironclad` inside the
+project (`.claude/skills/ironclad` for Claude Code). Use a real copy there:
+Antigravity's CLI didn't load a link that points outside the project.
+
+**In Codex, call it by name:** `$ironclad`. Since 0.176.0 Codex CLI picks
+skills by name only and leaves out their descriptions, so it won't start this
+one by itself. To have it used on every task, add
+[the lines below](#use-it-on-every-task) to `AGENTS.md`.
+
+Update later with `git -C <folder> pull`.
 
 ## Install as an MCP server
 
@@ -114,6 +133,16 @@ Requires Node.js 18 or newer. The server runs over stdio and needs no keys.
 ```bash
 claude mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
 ```
+
+**Antigravity** (the CLI writes the settings file that the IDE and the app read
+too):
+
+```bash
+agy mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
+```
+
+Without the CLI, open **Manage MCP Servers → View raw config** in the IDE and
+add the JSON below to `~/.gemini/config/mcp_config.json`.
 
 **Claude Desktop** (`claude_desktop_config.json`), **Cursor**
 (`.cursor/mcp.json`) and **Windsurf** (`mcp_config.json`):
@@ -162,8 +191,20 @@ args = ["-y", "github:abdalrhmanreda/ironclad"]
 | Resource | `ironclad://skill`, `ironclad://references/{topic}`, `ironclad://assets/storyboard.html` | The same files, for clients that read resources |
 | Prompt | `storyboard_project(language)`, `storyboard_plan(idea, language)`, `review(focus, language)`, `audit(scope, language)`, `launch_audit(launch, language)`, `design_review(design, language)` | Ready-made starts. `storyboard_project` maps and reviews the codebase; `review` checks the current change; `audit` runs the two-pass audit on the whole codebase; `launch_audit` runs the twenty checks and gives a verdict; `design_review` reviews the product as a senior designer, with or without a design file. Leave `language` empty and the agent asks first |
 
-To make an agent use it on every task, add this to the project's `AGENTS.md`
-or `CLAUDE.md`:
+## Use it on every task
+
+Add this to the project's `AGENTS.md` (Codex, Antigravity, Cursor and most
+others) or `CLAUDE.md` (Claude Code).
+
+If you installed the skill:
+
+```markdown
+Use the `ironclad` skill on every task in this repo. Read its SKILL.md before
+your first change, then the reference for what you're working on. Run its
+checklist before you commit, push or say you're done.
+```
+
+If you installed the MCP server:
 
 ```markdown
 Follow the ironclad standards. Before your first change in this repo, call
@@ -210,8 +251,8 @@ or a real review finding, says *why*, and is short enough to follow.
 ## بالعربي
 
 **ironclad** هي skill للـ AI coding agents، وكمان MCP server، بتخلي Claude وCodex
-وCursor وغيرهم يشتغلوا زي senior software engineer وsenior product designer مع
-بعض، على أي stack:
+وAntigravity وCursor وغيرهم يشتغلوا زي senior software engineer وsenior product
+designer مع بعض، على أي stack:
 
 - **عربي أو إنجليزي أو الاتنين:** أول حاجة الـ agent بيسألها: عربي، إنجليزي، ولا
   الاتنين؟ وبعدها كل الخطط والستوري بورد والتقارير بلغتك، والكود يفضل بالإنجليزي.
@@ -248,16 +289,46 @@ or a real review finding, says *why*, and is short enough to follow.
 - **أي stack:** القواعد عامة وتنفع لأي لغة أو framework، ومعاها ملاحظات زيادة
   للـ **Web** وللـ **Flutter**.
 
-**التسطيب كـ skill في Claude Code:**
+**التسطيب كـ skill:** نزّلها في الفولدر اللي الأداة بتاعتك بتقراه:
+
+| الأداة | الفولدر |
+| --- | --- |
+| Codex وCursor وGemini CLI وGitHub Copilot وOpenCode | `~/.agents/skills/ironclad` |
+| Antigravity (الـ IDE والتطبيق والـ CLI) | `~/.gemini/config/skills/ironclad` |
+| Claude Code | `~/.claude/skills/ironclad` |
 
 ```bash
-git clone https://github.com/abdalrhmanreda/ironclad.git ~/.claude/skills/ironclad
+git clone https://github.com/abdalrhmanreda/ironclad.git ~/.agents/skills/ironclad
 ```
 
-**التسطيب كـ MCP server في Claude Code:**
+**بتستخدم أكتر من أداة؟** خلي نسخة واحدة بس واربط الباقي بيها، عشان pull واحد
+يحدّثهم كلهم:
+
+```bash
+mkdir -p ~/.claude/skills ~/.gemini/config/skills
+ln -s ~/.agents/skills/ironclad ~/.claude/skills/ironclad
+ln -s ~/.agents/skills/ironclad ~/.gemini/config/skills/ironclad
+```
+
+لو ironclad موجودة أصلًا في فولدر منهم، سيبها واربط الباقي بيها. وعلى Windows
+نزّلها في كل فولدر.
+
+**في Codex ناديها باسمها:** `$ironclad`. الـ Codex CLI من إصدار 0.176.0 بيختار
+الـ skill من اسمها بس، فمش هتشتغل لوحدها. لو عايزها في كل مهمة، حط السطور اللي في
+جزء [Use it on every task](#use-it-on-every-task) في `AGENTS.md`.
+
+**التسطيب كـ MCP server:**
+
+في Claude Code:
 
 ```bash
 claude mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
+```
+
+في Antigravity:
+
+```bash
+agy mcp add ironclad -- npx -y github:abdalrhmanreda/ironclad
 ```
 
 ولباقي الأدوات (Claude Desktop وCursor وVS Code وCodex) استخدم الإعدادات اللي
