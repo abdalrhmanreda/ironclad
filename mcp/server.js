@@ -80,7 +80,7 @@ server.registerTool(
       "Return the ironclad standards for one topic. Call it before acting on that topic: " +
       "'overview' (start here), 'storyboard', 'git-workflow', 'engineering', 'idempotency', " +
       "'debounce-throttle', 'security', 'data-ops', 'design-patterns', 'product-design', " +
-      "'audit', 'launch-audit', 'web', 'flutter', 'checklists'.",
+      "'design-audit', 'audit', 'launch-audit', 'web', 'flutter', 'checklists'.",
     inputSchema: { topic: z.enum(TOPICS).describe("Which standard to read.") },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },

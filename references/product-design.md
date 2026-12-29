@@ -4,7 +4,8 @@ Review the product the way a senior product designer would: does it solve
 the user's problem, can people finish their task without help, and does it
 feel like one product? Find the mistakes, rank them, and suggest the
 smallest fix. This applies on any stack and in any project, with or without
-a design file.
+a design file. For a full audit of every screen, delivered as an interactive
+report with a proposed redesign, use design-audit.md.
 
 ## Find what exists first
 

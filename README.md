@@ -32,6 +32,10 @@ correct, secure, verified and usable:
   error), forms, risky actions, accessibility, consistency, copy, right to
   left and dark mode. For APIs and CLIs it reviews names, errors and docs.
   Findings are numbered and ranked; it fixes only what you approve.
+- **Full design audit.** Ask for one and it reviews every screen, text and
+  component, then hands you an interactive HTML report: scores, before and
+  after mockups you can click through, a design system, and a roadmap from P0
+  to P3. It changes nothing in the app until you approve.
 - **Two-pass audit.** Ask it to audit a codebase and it first tells you the
   stack, exposure, sensitive data and test coverage, then reports numbered
   findings (security, dependencies, duplication, cleanups, health, product
@@ -77,6 +81,7 @@ references/
   web.md                  stack notes: web backends (Django/DRF) and frontends (Next.js)
   flutter.md              stack notes: Flutter structure, networking, security, UI, release
   product-design.md       design review with or without a design file: flows, states, a11y, copy
+  design-audit.md         full design audit: every screen, scores, a design system, an interactive HTML report
   audit.md                two-pass codebase audit: numbered findings, then approved fixes
   launch-audit.md         twenty security checks before launch, and a verdict
   checklists.md           new project, commit, push, launch, deploy, data change, release
@@ -184,7 +189,7 @@ args = ["-y", "github:abdalrhmanreda/ironclad"]
 
 | Kind | Name | Use |
 | --- | --- | --- |
-| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `product-design`, `audit`, `launch-audit`, `flutter`… |
+| Tool | `ironclad_guide(topic)` | The standards for one topic: `overview`, `storyboard`, `security`, `product-design`, `design-audit`, `audit`, `launch-audit`, `flutter`… |
 | Tool | `ironclad_checklist(stage)` | A checklist: `new-project`, `before-commit`, `before-push-or-merge-to-a-deploying-branch`, `before-launch`, `after-deploy`, `data-change`, `security-review`, `design-review`, `flutter-release`, `end-of-task` |
 | Tool | `ironclad_storyboard_template(language)` | The HTML template, set up for `en`, `ar` or `both` |
 | Tool | `ironclad_search(query)` | Every rule that mentions a word |
@@ -277,6 +282,10 @@ designer مع بعض، على أي stack:
   بتحمّل، error)، والفورمز، والأكشنز الخطيرة، والـ accessibility، والتناسق،
   والكلام، والـ RTL والـ dark mode. وبيطلع الغلطات مترقمة ومرتبة، ويصلّح بس اللي
   توافق عليه.
+- **مراجعة ديزاين كاملة (Design audit):** اطلبها منه، فيراجع كل شاشة وكل كلمة
+  وكل component، ويسلمك تقرير HTML تفاعلي: درجات، وشاشات قبل وبعد تقدر تتنقل
+  بينها، وdesign system، وخطة من P0 لحد P3. ومش بيغيّر حاجة في التطبيق غير لما
+  توافق.
 - **Audit على مرحلتين:** اطلب منه يعمل audit للمشروع، فيقولك الأول الـ stack
   ومكشوف إزاي والداتا الحساسة والتستات، وبعدين يطلع findings مترقمة (أمان،
   dependencies، تكرار، تنضيف، صحة الكود، ديزاين) بالخطورة ودرجة التأكد، من غير ما
